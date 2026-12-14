@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>User access review audit: step-by-step test with sample sizes | Workpaper Lab</title><meta name="description" content="How to audit a user access review. What a good review looks like, the test steps, sample sizes, common exceptions and how to word the finding.">
+<link rel="canonical" href="https://workpaperlab.github.io/guides/user-access-review-audit/"><meta property="og:title" content="User access review audit: step-by-step test with sample sizes | Workpaper Lab">
+<meta property="og:description" content="How to audit a user access review. What a good review looks like, the test steps, sample sizes, common exceptions and how to word the finding."><meta property="og:url" content="https://workpaperlab.github.io/guides/user-access-review-audit/"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "User access review audit: step-by-step test with sample sizes", "description": "How to audit a user access review. What a good review looks like, the test steps, sample sizes, common exceptions and how to word the finding.", "datePublished": "2026-12-14", "author": {"@type": "Organization", "name": "Workpaper Lab"}, "publisher": {"@type": "Organization", "name": "Workpaper Lab"}}</script></head><body>
+<header><div class="wrap bar"><a class="logo" href="/">Workpaper Lab</a><nav class="nav"><a href="/guides/">Guides</a><a href="https://workpaperlab.gumroad.com">Store</a><a href="/about/">About</a></nav></div></header>
+<main class="wrap"><article><h1>User access review audit: step-by-step test with sample sizes</h1><p class="meta">Workpaper Lab · 2026-12-14</p><p>The periodic user access review is one of the most tested IT controls and one of the most common sources of findings. Reviews are often done, signed and filed, yet they still fail to detect inappropriate access. This guide shows how to test one properly.</p>
+<h2>What a good access review looks like</h2>
+<ul>
+<li><strong>Complete listing.</strong> The reviewer receives a full list of users and their access, generated from the system, not typed by hand.</li>
+<li><strong>Right reviewer.</strong> The business owner or line manager reviews, not the IT administrator who granted the access.</li>
+<li><strong>Meaningful detail.</strong> The listing shows roles or permissions, not only user names.</li>
+<li><strong>Clear decisions.</strong> Each line is marked keep, change or remove.</li>
+<li><strong>Follow through.</strong> Requested changes are made and the change is evidenced.</li>
+<li><strong>On time.</strong> The review runs at the agreed frequency, usually quarterly for critical systems and privileged access.</li>
+</ul>
+<h2>Test of design</h2>
+<p>Walk through the latest review with the control owner and inspect it. Confirm:</p>
+<ol>
+<li>The policy sets the frequency, the reviewer and the scope.</li>
+<li>The listing comes straight from the system, with the report name and run date recorded.</li>
+<li>The reviewer is independent of the access administration.</li>
+<li>There is a way to track removals to completion.</li>
+</ol>
+<p>If any of these is missing, the control is not designed effectively, and there is little value in testing operation.</p>
+<h2>Test of operating effectiveness</h2>
+<table>
+<thead>
+<tr>
+<th>Review frequency</th>
+<th>Reviews in the year</th>
+<th>Sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quarterly</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Semi-annual</td>
+<td>2</td>
+<td>1 to 2</td>
+</tr>
+<tr>
+<td>Annual</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>For each sampled review:</p>
+<ol>
+<li><strong>Completeness of the listing.</strong> Rerun or reperform the user extract for the same date, or agree the user count to another source. Any user missing from the reviewed listing is an exception.</li>
+<li><strong>Timeliness.</strong> Compare the sign off date to the due date in the policy.</li>
+<li><strong>Independence.</strong> Confirm the reviewer did not review their own access.</li>
+<li><strong>Quality.</strong> Pick a few users and ask whether the reviewer had enough detail to decide. A review of names without roles is weak.</li>
+<li><strong>Follow through.</strong> For every remove or change decision, confirm the change was made in the system, and when.</li>
+</ol>
+<h2>Useful extra tests</h2>
+<ul>
+<li>Match active accounts against the HR leavers list as at the review date. A leaver who survived the review shows the review did not work.</li>
+<li>Check generic, shared and service accounts. They should be listed, owned and justified.</li>
+<li>Check privileged accounts separately. They deserve a more frequent review.</li>
+</ul>
+<h2>Common exceptions</h2>
+<ul>
+<li>The listing was exported by the administrator and edited before the review.</li>
+<li>The reviewer approved everything without a single change across several quarters.</li>
+<li>Removals were requested but never actioned.</li>
+<li>The review covered the application but not the database or operating system.</li>
+<li>Evidence of the review is an email saying "reviewed, no issues" with no listing attached.</li>
+</ul>
+<h2>Writing the finding</h2>
+<p>Keep it factual and focused on the control:</p>
+<ul>
+<li><strong>Condition:</strong> what you found, with numbers (for example 3 of 41 users flagged for removal in Q2 were still active at the date of testing).</li>
+<li><strong>Criteria:</strong> the policy requirement or standard.</li>
+<li><strong>Cause:</strong> why it happened (no tracking of removal requests).</li>
+<li><strong>Effect:</strong> the risk (former staff or changed roles keep access to financial data).</li>
+<li><strong>Recommendation:</strong> what should change, and a management action with an owner and date.</li>
+</ul>
+<h2>Templates</h2>
+<p>The <a href="https://workpaperlab.gumroad.com/l/itgc-audit-program">ITGC Audit Program</a> includes the user access review test steps, the attribute test sheet in Excel and the finding template. Start with the <a href="https://workpaperlab.gumroad.com/l/itgc-checklist">free ITGC Quick Checklist</a> if you only need a quick self check.</p><div class="cta"><strong>ITGC Audit Program (49 USD)</strong>: 24 ITGC controls with test steps, evidence lists, sample sizes, IPE steps, finding template and Excel trackers.<br><a class="btn" href="https://workpaperlab.gumroad.com/l/itgc-audit-program">Get the ITGC Audit Program</a> &nbsp; or start with the <a href="https://workpaperlab.gumroad.com/l/itgc-checklist">free ITGC Quick Checklist</a>.</div></article></main>
+<footer><div class="wrap">Workpaper Lab: practical IT audit templates. Questions: use the contact option on the <a href="https://workpaperlab.gumroad.com">store</a>.</div></footer>
+</body></html>

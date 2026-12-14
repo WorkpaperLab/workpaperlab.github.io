@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITGC audit program: what to test and how | Workpaper Lab</title><meta name="description" content="A practical IT general controls audit program. The five ITGC domains, the controls to test in each, test steps for design and operating effectiveness, and the evidence to request.">
+<link rel="canonical" href="https://workpaperlab.github.io/guides/itgc-audit-program/"><meta property="og:title" content="ITGC audit program: what to test and how | Workpaper Lab">
+<meta property="og:description" content="A practical IT general controls audit program. The five ITGC domains, the controls to test in each, test steps for design and operating effectiveness, and the evidence to request."><meta property="og:url" content="https://workpaperlab.github.io/guides/itgc-audit-program/"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "ITGC audit program: what to test and how", "description": "A practical IT general controls audit program. The five ITGC domains, the controls to test in each, test steps for design and operating effectiveness, and the evidence to request.", "datePublished": "2026-12-14", "author": {"@type": "Organization", "name": "Workpaper Lab"}, "publisher": {"@type": "Organization", "name": "Workpaper Lab"}}</script></head><body>
+<header><div class="wrap bar"><a class="logo" href="/">Workpaper Lab</a><nav class="nav"><a href="/guides/">Guides</a><a href="https://workpaperlab.gumroad.com">Store</a><a href="/about/">About</a></nav></div></header>
+<main class="wrap"><article><h1>ITGC audit program: what to test and how</h1><p class="meta">Workpaper Lab · 2026-12-14</p><p>An IT general controls (ITGC) audit answers one question: can management rely on the systems that produce its financial and operational data? If access, change and operations controls are weak, every automated control and every system report inherits that weakness.</p>
+<p>This guide sets out a working ITGC audit program you can use as a starting point. It covers scope, the five control domains, test steps and the evidence to request on day one.</p>
+<h2>1. Set the scope first</h2>
+<p>Start with the systems that matter, not with the whole IT estate.</p>
+<ul>
+<li>List the business processes in scope (for example procure to pay, order to cash, payroll, financial close).</li>
+<li>For each process, list the applications that support it and the reports management relies on.</li>
+<li>For each application, record the database, operating system and hosting layer under it.</li>
+<li>Note who runs each layer: in house IT, a vendor, or a cloud provider. Outsourced layers usually need a SOC 1 or ISAE 3402 report.</li>
+</ul>
+<p>The result is a short in-scope systems list. Every test below is run per system and per layer.</p>
+<h2>2. The five ITGC domains</h2>
+<table>
+<thead>
+<tr>
+<th>Domain</th>
+<th>Typical controls</th>
+<th>Key risk</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Logical access</td>
+<td>User provisioning, removal of leavers, periodic access review, privileged access, password and MFA settings</td>
+<td>Unauthorised changes to data or transactions</td>
+</tr>
+<tr>
+<td>Change management</td>
+<td>Change requests, testing, approval, segregation between developers and production, emergency changes</td>
+<td>Untested or unauthorised changes in production</td>
+</tr>
+<tr>
+<td>System development and acquisition</td>
+<td>Project governance, requirements, user acceptance testing, data migration checks</td>
+<td>New systems that do not work as intended</td>
+</tr>
+<tr>
+<td>IT operations</td>
+<td>Job scheduling, backup and restore, incident and problem management</td>
+<td>Data loss, failed processing that nobody notices</td>
+</tr>
+<tr>
+<td>Segregation of duties</td>
+<td>Conflicting access in the application and in IT roles</td>
+<td>One person can initiate and approve the same transaction</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Test steps per control</h2>
+<p>For each control, test design first, then operating effectiveness.</p>
+<p><strong>Design:</strong> walk through the control with the owner. Confirm who performs it, how often, what evidence it leaves, and whether it would actually prevent or detect the risk. Inspect one example.</p>
+<p><strong>Operating effectiveness:</strong> pick a sample across the period and confirm the control ran every time.</p>
+<p>Examples:</p>
+<ul>
+<li><strong>New users:</strong> obtain the system list of users created in the period. Confirm the list is complete (see IPE below). For each sampled user, inspect the approved request and confirm the access granted matches the access approved.</li>
+<li><strong>Leavers:</strong> match the HR leavers list against active accounts. Any active account for a leaver is an exception. For a sample of leavers, confirm access was removed within the agreed time.</li>
+<li><strong>Access review:</strong> inspect the review evidence for each quarter. Confirm the reviewer was independent, the listing was complete, and the changes the reviewer asked for were made.</li>
+<li><strong>Changes:</strong> obtain the system log of changes moved to production. Sample changes and confirm each had a request, a test record and an approval before the move. Check that developers cannot move their own code to production.</li>
+<li><strong>Backups:</strong> inspect backup job logs for a sample of days and the evidence of at least one restore test in the period.</li>
+</ul>
+<h2>4. Sample sizes by control frequency</h2>
+<p>A common approach for a full year of testing:</p>
+<table>
+<thead>
+<tr>
+<th>Frequency</th>
+<th>Population</th>
+<th>Sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Annual</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Quarterly</td>
+<td>4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Monthly</td>
+<td>12</td>
+<td>2 to 5</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>52</td>
+<td>5 to 15</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>250+</td>
+<td>20 to 40</td>
+</tr>
+<tr>
+<td>Many times a day</td>
+<td>250+</td>
+<td>25 to 60</td>
+</tr>
+</tbody>
+</table>
+<p>Use the methodology your audit function has approved. The ranges above are typical, not mandatory.</p>
+<h2>5. Test the system reports you rely on (IPE)</h2>
+<p>Most ITGC tests start from a system listing: a user list, a change log, a leavers report. If that listing is incomplete, the test is worthless. For each listing:</p>
+<ul>
+<li>Record how it was produced (query, report name, parameters).</li>
+<li>Check completeness: agree record counts to another source, or rerun the report yourself.</li>
+<li>Check accuracy: trace a few records from the listing to the system and back.</li>
+<li>Keep the evidence in the workpaper.</li>
+</ul>
+<h2>6. Evidence request list for day one</h2>
+<p>Send this before fieldwork starts:</p>
+<ol>
+<li>In-scope application, database and server list with owners.</li>
+<li>Access management policy and procedure.</li>
+<li>User listings with creation date, last logon and role, for each in-scope layer.</li>
+<li>HR joiners, movers and leavers lists for the period.</li>
+<li>Access review evidence for the period.</li>
+<li>Privileged account list and the monitoring of privileged activity.</li>
+<li>Change management policy and the production change log for the period.</li>
+<li>Backup policy, backup job logs, restore test evidence.</li>
+<li>Incident log for the period.</li>
+<li>SOC 1 or ISAE 3402 reports for outsourced services.</li>
+</ol>
+<h2>7. Report findings the same way every time</h2>
+<p>Write each exception as condition, criteria, cause, effect and recommendation, and agree a management action with an owner and a date. Rate it with the rating scale your audit function uses.</p>
+<h2>Get the full program</h2>
+<p>The <a href="https://workpaperlab.gumroad.com/l/itgc-checklist">free ITGC Quick Checklist</a> gives you 25 checks to run before the auditors arrive.</p>
+<p>The <a href="https://workpaperlab.gumroad.com/l/itgc-audit-program">ITGC Audit Program</a> is the complete, editable version of this guide: 24 controls with design and operating effectiveness steps, the evidence request list, sample size guide, IPE steps, finding template, and an Excel tracker with attribute test sheets. Mapped to COBIT 2019, ISO/IEC 27001:2022 and NIST CSF 2.0.</p><div class="cta"><strong>ITGC Audit Program (49 USD)</strong>: 24 ITGC controls with test steps, evidence lists, sample sizes, IPE steps, finding template and Excel trackers.<br><a class="btn" href="https://workpaperlab.gumroad.com/l/itgc-audit-program">Get the ITGC Audit Program</a> &nbsp; or start with the <a href="https://workpaperlab.gumroad.com/l/itgc-checklist">free ITGC Quick Checklist</a>.</div></article></main>
+<footer><div class="wrap">Workpaper Lab: practical IT audit templates. Questions: use the contact option on the <a href="https://workpaperlab.gumroad.com">store</a>.</div></footer>
+</body></html>

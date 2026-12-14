@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Change management audit: test steps and evidence list | Workpaper Lab</title><meta name="description" content="How to audit IT change management. Controls to test, how to prove the change population is complete, emergency changes, segregation of duties and the evidence to request.">
+<link rel="canonical" href="https://workpaperlab.github.io/guides/change-management-audit/"><meta property="og:title" content="Change management audit: test steps and evidence list | Workpaper Lab">
+<meta property="og:description" content="How to audit IT change management. Controls to test, how to prove the change population is complete, emergency changes, segregation of duties and the evidence to request."><meta property="og:url" content="https://workpaperlab.github.io/guides/change-management-audit/"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Change management audit: test steps and evidence list", "description": "How to audit IT change management. Controls to test, how to prove the change population is complete, emergency changes, segregation of duties and the evidence to request.", "datePublished": "2026-12-14", "author": {"@type": "Organization", "name": "Workpaper Lab"}, "publisher": {"@type": "Organization", "name": "Workpaper Lab"}}</script></head><body>
+<header><div class="wrap bar"><a class="logo" href="/">Workpaper Lab</a><nav class="nav"><a href="/guides/">Guides</a><a href="https://workpaperlab.gumroad.com">Store</a><a href="/about/">About</a></nav></div></header>
+<main class="wrap"><article><h1>Change management audit: test steps and evidence list</h1><p class="meta">Workpaper Lab · 2026-12-14</p><p>Change management controls make sure only authorised, tested and approved changes reach production. A weakness here undermines every automated control, because nobody can be sure the logic tested last year is the logic running today.</p>
+<h2>Controls to test</h2>
+<ol>
+<li><strong>Change requests are logged</strong> for every change to applications, databases, operating systems and configuration.</li>
+<li><strong>Changes are tested</strong> in an environment separate from production, and the test is evidenced.</li>
+<li><strong>Changes are approved</strong> by the business owner or change board before they move to production.</li>
+<li><strong>Developers cannot move their own changes</strong> to production.</li>
+<li><strong>Emergency changes</strong> follow a defined route and are approved after the fact within an agreed time.</li>
+<li><strong>Production is monitored</strong> for changes made outside the process.</li>
+</ol>
+<h2>The most important step: prove the population is complete</h2>
+<p>Testing a sample from the change ticketing tool only proves that ticketed changes were approved. It says nothing about changes that never had a ticket.</p>
+<p>Get the population from the system, not the ticketing tool:</p>
+<ul>
+<li>Application transport or deployment logs.</li>
+<li>Database schema change logs.</li>
+<li>Version control merge history to the production branch.</li>
+<li>Pipeline deployment history for cloud services.</li>
+</ul>
+<p>Then reconcile both ways: sample from the system log and find the ticket, and sample from the tickets and find the deployment. A deployment with no ticket is an unauthorised change.</p>
+<h2>Test steps for each sampled change</h2>
+<ul>
+<li>Inspect the request: who raised it, what it changes, why.</li>
+<li>Inspect test evidence: test results, user acceptance sign off.</li>
+<li>Confirm approval happened before the move to production (compare timestamps).</li>
+<li>Confirm the person who moved the change is not the developer.</li>
+<li>For emergency changes, confirm the retrospective approval was obtained in time.</li>
+</ul>
+<h2>Segregation of duties</h2>
+<p>List everyone with rights to deploy to production and everyone with rights to change code. Any overlap is a conflict. If the overlap is unavoidable in a small team, look for a compensating control, such as an independent review of the deployment log each month.</p>
+<h2>Sample sizes</h2>
+<p>Changes are usually event driven. A common approach is 25 for a large population, 10 to 15 for a medium one, and all items when there are fewer than 10. Add every emergency change to a targeted sample.</p>
+<h2>Evidence request list</h2>
+<ol>
+<li>Change management policy and procedure.</li>
+<li>List of in-scope systems and their deployment method.</li>
+<li>System generated deployment logs for the period.</li>
+<li>Change tickets for the period, with status and dates.</li>
+<li>List of users with production deployment rights.</li>
+<li>List of developers and their access.</li>
+<li>Emergency change list and retrospective approvals.</li>
+<li>Any monitoring reports of direct changes to production.</li>
+</ol>
+<h2>Common findings</h2>
+<ul>
+<li>Deployments with no ticket.</li>
+<li>Approval dated after the deployment.</li>
+<li>Developers with production access and no compensating review.</li>
+<li>Emergency route used for routine changes.</li>
+<li>Configuration changes treated as out of scope.</li>
+</ul>
+<h2>Templates</h2>
+<p>The <a href="https://workpaperlab.gumroad.com/l/itgc-audit-program">ITGC Audit Program</a> covers change management test steps, the population reconciliation, sample sizes and a ready Excel attribute test sheet.</p><div class="cta"><strong>ITGC Audit Program (49 USD)</strong>: 24 ITGC controls with test steps, evidence lists, sample sizes, IPE steps, finding template and Excel trackers.<br><a class="btn" href="https://workpaperlab.gumroad.com/l/itgc-audit-program">Get the ITGC Audit Program</a> &nbsp; or start with the <a href="https://workpaperlab.gumroad.com/l/itgc-checklist">free ITGC Quick Checklist</a>.</div></article></main>
+<footer><div class="wrap">Workpaper Lab: practical IT audit templates. Questions: use the contact option on the <a href="https://workpaperlab.gumroad.com">store</a>.</div></footer>
+</body></html>

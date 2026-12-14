@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample sizes for ITGC testing by control frequency | Workpaper Lab</title><meta name="description" content="A practical sample size table for testing IT general controls, with guidance on event driven populations, deviations, and testing automated controls.">
+<link rel="canonical" href="https://workpaperlab.github.io/guides/itgc-sample-sizes/"><meta property="og:title" content="Sample sizes for ITGC testing by control frequency | Workpaper Lab">
+<meta property="og:description" content="A practical sample size table for testing IT general controls, with guidance on event driven populations, deviations, and testing automated controls."><meta property="og:url" content="https://workpaperlab.github.io/guides/itgc-sample-sizes/"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Sample sizes for ITGC testing by control frequency", "description": "A practical sample size table for testing IT general controls, with guidance on event driven populations, deviations, and testing automated controls.", "datePublished": "2026-12-14", "author": {"@type": "Organization", "name": "Workpaper Lab"}, "publisher": {"@type": "Organization", "name": "Workpaper Lab"}}</script></head><body>
+<header><div class="wrap bar"><a class="logo" href="/">Workpaper Lab</a><nav class="nav"><a href="/guides/">Guides</a><a href="https://workpaperlab.gumroad.com">Store</a><a href="/about/">About</a></nav></div></header>
+<main class="wrap"><article><h1>Sample sizes for ITGC testing by control frequency</h1><p class="meta">Workpaper Lab · 2026-12-14</p><p>"How many should I test?" is the most common question in ITGC fieldwork. The answer depends on how often the control runs, how much you rely on it, and what your audit methodology says. This guide gives a practical starting point.</p>
+<h2>Manual controls by frequency</h2>
+<table>
+<thead>
+<tr>
+<th>Control frequency</th>
+<th>Approximate population per year</th>
+<th>Sample (moderate reliance)</th>
+<th>Sample (high reliance)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Annual</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Quarterly</td>
+<td>4</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Monthly</td>
+<td>12</td>
+<td>2</td>
+<td>3 to 5</td>
+</tr>
+<tr>
+<td>Weekly</td>
+<td>52</td>
+<td>5</td>
+<td>10 to 15</td>
+</tr>
+<tr>
+<td>Daily</td>
+<td>about 250</td>
+<td>20</td>
+<td>25 to 40</td>
+</tr>
+<tr>
+<td>Many times a day</td>
+<td>over 250</td>
+<td>25</td>
+<td>40 to 60</td>
+</tr>
+</tbody>
+</table>
+<p>These ranges match what many internal and external audit methodologies use. Your own approved methodology always wins.</p>
+<h2>Event driven controls</h2>
+<p>User provisioning, leaver removal and change approval run whenever an event happens. Size the sample from the number of events in the period:</p>
+<ul>
+<li>Fewer than 10 events: test all of them.</li>
+<li>10 to 50 events: test about 10.</li>
+<li>More than 50 events: test 25, or use your methodology's table.</li>
+</ul>
+<p>Always confirm the population is complete before you sample. A sample drawn from an incomplete list proves nothing.</p>
+<h2>Automated controls</h2>
+<p>An automated control (for example a system enforced approval limit or a password rule) does the same thing every time. Test one instance, often called a test of one, as long as the ITGCs over that system (access and change) are effective for the period. If change management failed, you cannot rely on the automated control staying the same.</p>
+<h2>When you find a deviation</h2>
+<ul>
+<li>At the minimum sample size, one deviation usually means the control is not effective, unless you can extend the sample and the methodology allows it.</li>
+<li>Ask why it happened. A single slip and a systemic gap lead to very different findings.</li>
+<li>Never replace an exception with another sample item.</li>
+</ul>
+<h2>Spreading the sample</h2>
+<p>Pick items from across the whole period, including the start, the end and busy months. For quarterly and monthly controls include the year end period.</p>
+<h2>Templates</h2>
+<p>The <a href="https://workpaperlab.gumroad.com/l/itgc-audit-program">ITGC Audit Program</a> includes this sample size guide inside the program, plus an Excel attribute test sheet you can use for every control.</p><div class="cta"><strong>ITGC Audit Program (49 USD)</strong>: 24 ITGC controls with test steps, evidence lists, sample sizes, IPE steps, finding template and Excel trackers.<br><a class="btn" href="https://workpaperlab.gumroad.com/l/itgc-audit-program">Get the ITGC Audit Program</a> &nbsp; or start with the <a href="https://workpaperlab.gumroad.com/l/itgc-checklist">free ITGC Quick Checklist</a>.</div></article></main>
+<footer><div class="wrap">Workpaper Lab: practical IT audit templates. Questions: use the contact option on the <a href="https://workpaperlab.gumroad.com">store</a>.</div></footer>
+</body></html>

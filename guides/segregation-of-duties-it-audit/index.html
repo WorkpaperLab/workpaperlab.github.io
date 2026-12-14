@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Segregation of duties in IT: what auditors check | Workpaper Lab</title><meta name="description" content="What IT auditors test for segregation of duties. Conflicts inside applications and in IT roles, how to analyse access, and what compensating controls look like.">
+<link rel="canonical" href="https://workpaperlab.github.io/guides/segregation-of-duties-it-audit/"><meta property="og:title" content="Segregation of duties in IT: what auditors check | Workpaper Lab">
+<meta property="og:description" content="What IT auditors test for segregation of duties. Conflicts inside applications and in IT roles, how to analyse access, and what compensating controls look like."><meta property="og:url" content="https://workpaperlab.github.io/guides/segregation-of-duties-it-audit/"><meta property="og:type" content="website">
+<link rel="stylesheet" href="/style.css"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Segregation of duties in IT: what auditors check", "description": "What IT auditors test for segregation of duties. Conflicts inside applications and in IT roles, how to analyse access, and what compensating controls look like.", "datePublished": "2026-12-14", "author": {"@type": "Organization", "name": "Workpaper Lab"}, "publisher": {"@type": "Organization", "name": "Workpaper Lab"}}</script></head><body>
+<header><div class="wrap bar"><a class="logo" href="/">Workpaper Lab</a><nav class="nav"><a href="/guides/">Guides</a><a href="https://workpaperlab.gumroad.com">Store</a><a href="/about/">About</a></nav></div></header>
+<main class="wrap"><article><h1>Segregation of duties in IT: what auditors check</h1><p class="meta">Workpaper Lab · 2026-12-14</p><p>Segregation of duties (SoD) means no single person controls every step of a sensitive process. In IT, conflicts show up in two places: inside business applications and inside IT itself.</p>
+<h2>Conflicts inside applications</h2>
+<p>Typical examples:</p>
+<ul>
+<li>Create a vendor and pay a vendor.</li>
+<li>Create a purchase order and approve it.</li>
+<li>Maintain employee bank details and run payroll.</li>
+<li>Post journals and approve journals.</li>
+</ul>
+<h2>Conflicts in IT roles</h2>
+<ul>
+<li>Develop code and deploy it to production.</li>
+<li>Administer user access and use the application for business transactions.</li>
+<li>Administer the database and approve changes to it.</li>
+<li>Run security monitoring and administer the systems being monitored.</li>
+</ul>
+<h2>How auditors test SoD</h2>
+<ol>
+<li><strong>Get the conflict matrix.</strong> Confirm management has defined which combinations of roles or permissions conflict. If none exists, that is a finding by itself.</li>
+<li><strong>Extract access.</strong> Get a complete user to role to permission listing from the system (test it as IPE).</li>
+<li><strong>Analyse.</strong> Match each user's access against the matrix. Use permissions, not role names, because role names can mislead.</li>
+<li><strong>Follow up conflicts.</strong> For each conflict, ask whether it is justified, approved and covered by a compensating control.</li>
+<li><strong>Test compensating controls.</strong> For example, a monthly independent review of transactions posted by users with conflicting access.</li>
+</ol>
+<h2>Small teams</h2>
+<p>In small IT teams full segregation is often not possible. The answer is a documented acceptance of the risk plus a working detective control, such as an independent review of production changes or privileged activity logs.</p>
+<h2>Common findings</h2>
+<ul>
+<li>No conflict matrix.</li>
+<li>Conflicts approved once and never reviewed.</li>
+<li>Firefighter or emergency access used without review.</li>
+<li>Developers with production access in cloud consoles.</li>
+</ul>
+<h2>Templates</h2>
+<p>The <a href="https://workpaperlab.gumroad.com/l/itgc-audit-program">ITGC Audit Program</a> includes segregation of duties test steps for applications and IT roles, and the Excel attribute test sheet.</p><div class="cta"><strong>ITGC Audit Program (49 USD)</strong>: 24 ITGC controls with test steps, evidence lists, sample sizes, IPE steps, finding template and Excel trackers.<br><a class="btn" href="https://workpaperlab.gumroad.com/l/itgc-audit-program">Get the ITGC Audit Program</a> &nbsp; or start with the <a href="https://workpaperlab.gumroad.com/l/itgc-checklist">free ITGC Quick Checklist</a>.</div></article></main>
+<footer><div class="wrap">Workpaper Lab: practical IT audit templates. Questions: use the contact option on the <a href="https://workpaperlab.gumroad.com">store</a>.</div></footer>
+</body></html>
