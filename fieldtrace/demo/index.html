@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Fieldtrace by Workpaper Lab</title>
+<style>
+:root{--navy:#1F3A5F;--navy2:#2C5282;--teal:#0F766E;--bg:#F5F7FA;--card:#FFFFFF;--line:#D9E1EA;--muted:#5B6B7C;--warn:#B45309;--bad:#B91C1C;--ok:#15803D;--soft:#E8EEF5}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",Calibri,Arial,sans-serif;color:#1B2733;background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;letter-spacing:.3px}
+header .tag{opacity:.85;font-size:13px}
+header .right{margin-left:auto;font-size:12px;opacity:.85}
+nav{display:flex;gap:2px;background:#fff;border-bottom:1px solid var(--line);padding:0 16px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:12px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--navy);border-bottom-color:var(--teal);font-weight:600}
+main{padding:18px 22px;max-width:1400px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px 18px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.card h3{margin:14px 0 6px;font-size:14px;color:var(--navy)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+input[type=text],input[type=password],input[type=date],input[type=number],select,textarea{width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:5px;font:inherit;background:#fff}
+textarea{min-height:120px;resize:vertical;font-family:Consolas,"Courier New",monospace;font-size:12.5px}
+.btn{display:inline-block;border:1px solid var(--navy);background:var(--navy);color:#fff;padding:7px 14px;border-radius:5px;font:inherit;cursor:pointer;margin:4px 6px 4px 0}
+.btn.sec{background:#fff;color:var(--navy)}
+.btn.warn{background:#fff;color:var(--bad);border-color:var(--bad)}
+.btn.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.note{font-size:12.5px;color:var(--muted)}
+.msg{padding:9px 12px;border-radius:6px;margin:8px 0;font-size:13px}
+.msg.err{background:#FEF2F2;border:1px solid #FCA5A5;color:#7F1D1D}
+.msg.ok{background:#F0FDF4;border:1px solid #86EFAC;color:#14532D}
+.msg.info{background:var(--soft);border:1px solid var(--line)}
+.msg.warn{background:#FFFBEB;border:1px solid #FCD34D;color:#78350F}
+table.log{border-collapse:collapse;width:100%;font-size:12.5px}
+table.log th{background:var(--navy);color:#fff;text-align:left;padding:6px;font-weight:600;position:sticky;top:0}
+table.log td{border-bottom:1px solid var(--line);padding:4px 5px;vertical-align:top}
+table.log td input,table.log td select,table.log td textarea{padding:4px 5px;font-size:12.5px;min-height:0}
+table.log td textarea{min-height:44px;font-family:inherit}
+table.log tr.unrev td{background:#FFFBEB}
+.wrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:6px}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11.5px;font-weight:600}
+.pill.High,.pill.Significant,.pill.bad{background:#FEE2E2;color:var(--bad)}
+.pill.Medium,.pill.Minor,.pill.warn{background:#FEF3C7;color:var(--warn)}
+.pill.Low,.pill.Late,.pill.ok{background:#DCFCE7;color:var(--ok)}
+.pill.grey{background:var(--soft);color:var(--muted)}
+.qbtn{border:0;background:none;color:var(--navy2);text-decoration:underline;cursor:pointer;font:inherit;padding:0;text-align:left}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat{flex:1;min-width:120px;background:var(--soft);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font-size:22px;color:var(--navy)}
+.flag{padding:10px 12px;border-radius:6px;margin:6px 0;border-left:5px solid}
+.flag.on{background:#FEF2F2;border-color:var(--bad)}
+.flag.off{background:#F0FDF4;border-color:var(--ok)}
+#drawer{position:fixed;top:0;right:0;width:min(520px,95vw);height:100vh;background:#fff;border-left:1px solid var(--line);box-shadow:-6px 0 18px rgba(0,0,0,.08);padding:18px;overflow:auto;display:none;z-index:10}
+#drawer.open{display:block}
+mark{background:#FDE68A}
+.subnav button{border:1px solid var(--line);background:#fff;padding:6px 11px;border-radius:5px;margin:0 4px 8px 0;cursor:pointer;font:inherit;font-size:13px}
+.subnav button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+pre.preview{white-space:pre-wrap;background:#FAFBFC;border:1px solid var(--line);border-radius:6px;padding:10px;max-height:360px;overflow:auto;font-size:12px}
+.hide{display:none}
+#demobar{background:#FEF3C7;border-bottom:1px solid #F59E0B;padding:10px 22px;font-size:14px}#demobar a{color:var(--navy);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Fieldtrace</h1>
+  <span class="tag">From email thread to evidence-backed request log</span>
+  <span class="right">Workpaper Lab &middot; v1.0 &middot; runs on this computer only</span>
+</header>
+<div id="demobar" class="hide"></div>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="drawer"></div>
+<footer>Fieldtrace produces a first draft for professional review. Every row must be reviewed by an auditor before use. &copy; Workpaper Lab</footer>
+
+<script>
+"use strict";
+const VERSION = "1.0";
+const DEMO = true;
+const BUY = "https://workpaperlab.gumroad.com/l/fieldtrace-pro";
+const SAMPLE_THREAD = "From: Dana Whitfield <dana.whitfield@harborline-freight.example>\nTo: Omar Castell <omar.castell@harborline-freight.example>\nCc: Priya Lund <priya.lund@harborline-freight.example>\nDate: Mon, 2 Nov 2026 09:14\nSubject: User access review audit - information request\n\nHi Omar,\n\nAs discussed at the opening meeting, please send the following for the User Access Management audit (period 1 Jan to 30 Sep 2026):\n\n1. A system-generated list of all active user accounts in the ERP, with role and last logon date.\n2. The list of leavers from HR for the period.\n3. Evidence of the two quarterly access reviews (Q1 and Q2) with reviewer sign-off.\n4. The privileged account list for the ERP database and server.\n\nCould you send these by Friday 6 November?\n\nThanks,\nDana Whitfield\nInternal Audit\n\nFrom: Omar Castell <omar.castell@harborline-freight.example>\nTo: Dana Whitfield <dana.whitfield@harborline-freight.example>\nDate: Tue, 3 Nov 2026 16:40\nSubject: RE: User access review audit - information request\n\nDana, noted. I will ask the ERP team for items 1 and 4. HR owns item 2, I have copied Grace. Item 3 should be on the shared drive, I will check.\n\nOmar\n\nFrom: Omar Castell <omar.castell@harborline-freight.example>\nTo: Dana Whitfield <dana.whitfield@harborline-freight.example>\nCc: Grace Neville <grace.neville@harborline-freight.example>\nDate: Fri, 6 Nov 2026 17:55\nSubject: RE: User access review audit - information request\n\nHi Dana,\n\nAttached is the active user list from the ERP (item 1). The last logon column is not available in the standard report, the ERP team says they need a custom query for that.\n\nQ1 access review is attached (item 3). I could not find the Q2 review yet.\n\nGrace will send the leavers list next week.\n\nOmar\n\nFrom: Dana Whitfield <dana.whitfield@harborline-freight.example>\nTo: Omar Castell <omar.castell@harborline-freight.example>\nCc: Grace Neville <grace.neville@harborline-freight.example>\nDate: Mon, 9 Nov 2026 10:02\nSubject: RE: User access review audit - information request\n\nThanks Omar. To confirm where we are:\n- Item 1 received, but without last logon date. Please ask the ERP team for the custom query, we need last logon to test dormant accounts.\n- Item 2 (leavers list) outstanding, Grace please send by 11 November.\n- Item 3 Q1 received, Q2 outstanding.\n- Item 4 (privileged accounts) outstanding.\n\nCould items 2, 3 (Q2) and 4 come by Wednesday 11 November?\n\nDana\n\nFrom: Grace Neville <grace.neville@harborline-freight.example>\nTo: Dana Whitfield <dana.whitfield@harborline-freight.example>\nDate: Wed, 11 Nov 2026 13:20\nSubject: RE: User access review audit - information request\n\nHi Dana, month end is this week. I will send the leavers list on 18 November.\n\nGrace\n\nFrom: Dana Whitfield <dana.whitfield@harborline-freight.example>\nTo: Omar Castell <omar.castell@harborline-freight.example>\nCc: Priya Lund <priya.lund@harborline-freight.example>\nDate: Mon, 16 Nov 2026 09:30\nSubject: RE: User access review audit - information request\n\nOmar, following up on the Q2 access review, the privileged account list and the last logon query. Fieldwork is planned to close on 27 November. Please let me know when these will be available.\n\nDana\n\nFrom: Omar Castell <omar.castell@harborline-freight.example>\nTo: Dana Whitfield <dana.whitfield@harborline-freight.example>\nDate: Tue, 17 Nov 2026 11:05\nSubject: RE: User access review audit - information request\n\nDana, the privileged list is attached (item 4) but it covers the database only. The server admin list is with the infrastructure vendor, I have asked them. The Q2 review was done late, I am getting the sign-off copy.\n\nOmar\n\nFrom: Grace Neville <grace.neville@harborline-freight.example>\nTo: Dana Whitfield <dana.whitfield@harborline-freight.example>\nDate: Wed, 18 Nov 2026 15:47\nSubject: RE: User access review audit - information request\n\nDana, leavers list for January to September attached.\n\nGrace\n\nFrom: Dana Whitfield <dana.whitfield@harborline-freight.example>\nTo: Omar Castell <omar.castell@harborline-freight.example>\nCc: Priya Lund <priya.lund@harborline-freight.example>\nDate: Mon, 23 Nov 2026 08:45\nSubject: RE: User access review audit - information request\n\nOmar, second follow-up on:\n- Q2 access review with sign-off\n- Server privileged account list from the vendor\n- Last logon custom query\n\nWithout these we cannot complete testing of review evidence, privileged access and dormant accounts before fieldwork closes on 27 November.\n\nDana\n\nFrom: Omar Castell <omar.castell@harborline-freight.example>\nTo: Dana Whitfield <dana.whitfield@harborline-freight.example>\nDate: Wed, 25 Nov 2026 18:12\nSubject: RE: User access review audit - information request\n\nDana, the vendor says the server list will take two more weeks. The ERP team can run the last logon query after the year end freeze in January. I will send the Q2 review on Friday.\n\nOmar\n\nFrom: Dana Whitfield <dana.whitfield@harborline-freight.example>\nTo: Priya Lund <priya.lund@harborline-freight.example>\nDate: Mon, 30 Nov 2026 09:10\nSubject: User access audit - outstanding items\n\nPriya, as of today the Q2 access review, the server privileged account list and the last logon data are still outstanding. Fieldwork closed on 27 November. Can we discuss options on scope?\n\nDana\n";
+const SAMPLE_JSON = {"fieldtrace": 1, "meta": {"audit": "User Access Management", "area": "ERP and infrastructure", "period": "1 Jan to 30 Sep 2026", "objective": "Assess whether user and privileged access to the ERP is granted, reviewed and removed in line with policy", "prepared_by": "", "as_of": "2026-11-30", "model": "reference (hand built)", "redacted": false}, "messages": [{"id": "M01", "date": "2026-11-02T09:14", "from": "Dana Whitfield", "to": "Omar Castell; cc Priya Lund", "subject": "User access review audit - information request", "kind": "Request", "summary": "Four items requested for the audit, due 6 November.", "quote": "Could you send these by Friday 6 November?", "commitment": "", "commitment_date": ""}, {"id": "M02", "date": "2026-11-03T16:40", "from": "Omar Castell", "to": "Dana Whitfield", "subject": "RE: User access review audit - information request", "kind": "Response", "summary": "Acknowledged. Items 1 and 4 to ERP team, item 2 to HR, item 3 to be checked.", "quote": "I will ask the ERP team for items 1 and 4.", "commitment": "", "commitment_date": ""}, {"id": "M03", "date": "2026-11-06T17:55", "from": "Omar Castell", "to": "Dana Whitfield; cc Grace Neville", "subject": "RE: User access review audit - information request", "kind": "Partial response", "summary": "Active user list sent without last logon date. Q1 review sent, Q2 not found. Leavers list to follow.", "quote": "The last logon column is not available in the standard report", "commitment": "Leavers list next week", "commitment_date": ""}, {"id": "M04", "date": "2026-11-09T10:02", "from": "Dana Whitfield", "to": "Omar Castell; cc Grace Neville", "subject": "RE: User access review audit - information request", "kind": "Follow-up", "summary": "Status confirmed. Last logon query, leavers list, Q2 review and privileged list requested by 11 November.", "quote": "Could items 2, 3 (Q2) and 4 come by Wednesday 11 November?", "commitment": "", "commitment_date": ""}, {"id": "M05", "date": "2026-11-11T13:20", "from": "Grace Neville", "to": "Dana Whitfield", "subject": "RE: User access review audit - information request", "kind": "Deferral", "summary": "Leavers list moved to 18 November because of month end.", "quote": "I will send the leavers list on 18 November.", "commitment": "Send leavers list", "commitment_date": "2026-11-18"}, {"id": "M06", "date": "2026-11-16T09:30", "from": "Dana Whitfield", "to": "Omar Castell; cc Priya Lund", "subject": "RE: User access review audit - information request", "kind": "Follow-up", "summary": "Follow-up on Q2 review, privileged list and last logon query. Fieldwork closes 27 November.", "quote": "following up on the Q2 access review, the privileged account list and the last logon query", "commitment": "", "commitment_date": ""}, {"id": "M07", "date": "2026-11-17T11:05", "from": "Omar Castell", "to": "Dana Whitfield", "subject": "RE: User access review audit - information request", "kind": "Partial response", "summary": "Database privileged list sent. Server list is with the vendor. Q2 sign-off copy being obtained.", "quote": "the privileged list is attached (item 4) but it covers the database only", "commitment": "", "commitment_date": ""}, {"id": "M08", "date": "2026-11-18T15:47", "from": "Grace Neville", "to": "Dana Whitfield", "subject": "RE: User access review audit - information request", "kind": "Response", "summary": "Leavers list for January to September sent.", "quote": "leavers list for January to September attached", "commitment": "", "commitment_date": ""}, {"id": "M09", "date": "2026-11-23T08:45", "from": "Dana Whitfield", "to": "Omar Castell; cc Priya Lund", "subject": "RE: User access review audit - information request", "kind": "Follow-up", "summary": "Second follow-up on three items, with effect on testing before 27 November.", "quote": "Without these we cannot complete testing of review evidence, privileged access and dormant accounts", "commitment": "", "commitment_date": ""}, {"id": "M10", "date": "2026-11-25T18:12", "from": "Omar Castell", "to": "Dana Whitfield", "subject": "RE: User access review audit - information request", "kind": "Deferral", "summary": "Server list two more weeks, last logon query in January, Q2 review on Friday.", "quote": "The ERP team can run the last logon query after the year end freeze in January.", "commitment": "Send Q2 review", "commitment_date": "2026-11-27"}, {"id": "M11", "date": "2026-11-30T09:10", "from": "Dana Whitfield", "to": "Priya Lund", "subject": "User access audit - outstanding items", "kind": "Other", "summary": "Three items outstanding after fieldwork close. Discussion on scope requested.", "quote": "Can we discuss options on scope?", "commitment": "", "commitment_date": ""}], "requests": [{"id": "R01", "item": "System list of active ERP user accounts with role and last logon date", "requested_by": "Dana Whitfield", "requested_from": "Omar Castell", "first_asked": "2026-11-02", "first_msg": "M01", "due": "2026-11-06", "status": "Partial", "received": "", "follow_up_msgs": ["M04", "M06", "M09"], "deferral_msgs": ["M10"], "quote": "A system-generated list of all active user accounts in the ERP, with role and last logon date.", "confidence": "High", "reviewed": true, "note": ""}, {"id": "R02", "item": "HR leavers list for the audit period", "requested_by": "Dana Whitfield", "requested_from": "Grace Neville", "first_asked": "2026-11-02", "first_msg": "M01", "due": "2026-11-06", "status": "Received", "received": "2026-11-18", "follow_up_msgs": ["M04"], "deferral_msgs": ["M05"], "quote": "The list of leavers from HR for the period.", "confidence": "High", "reviewed": true, "note": ""}, {"id": "R03", "item": "Q1 and Q2 access review evidence with reviewer sign-off", "requested_by": "Dana Whitfield", "requested_from": "Omar Castell", "first_asked": "2026-11-02", "first_msg": "M01", "due": "2026-11-06", "status": "Partial", "received": "", "follow_up_msgs": ["M04", "M06", "M09"], "deferral_msgs": [], "quote": "Evidence of the two quarterly access reviews (Q1 and Q2) with reviewer sign-off.", "confidence": "High", "reviewed": true, "note": ""}, {"id": "R04", "item": "Privileged account list for the ERP database and server", "requested_by": "Dana Whitfield", "requested_from": "Omar Castell", "first_asked": "2026-11-02", "first_msg": "M01", "due": "2026-11-06", "status": "Partial", "received": "", "follow_up_msgs": ["M04", "M06", "M09"], "deferral_msgs": ["M10"], "quote": "The privileged account list for the ERP database and server.", "confidence": "High", "reviewed": true, "note": ""}], "submissions": [{"id": "S01", "request": "R01", "date": "2026-11-06", "provided_by": "Omar Castell", "provided": "Active user list from the ERP", "missing": "Last logon date", "completeness": "Partial", "msg": "M03", "quote": "The last logon column is not available in the standard report", "confidence": "High", "reviewed": true, "note": ""}, {"id": "S02", "request": "R03", "date": "2026-11-06", "provided_by": "Omar Castell", "provided": "Q1 access review", "missing": "Q2 access review with sign-off", "completeness": "Partial", "msg": "M03", "quote": "Q1 access review is attached (item 3). I could not find the Q2 review yet.", "confidence": "High", "reviewed": true, "note": ""}, {"id": "S03", "request": "R04", "date": "2026-11-17", "provided_by": "Omar Castell", "provided": "Database privileged account list", "missing": "Server administrator list", "completeness": "Partial", "msg": "M07", "quote": "the privileged list is attached (item 4) but it covers the database only", "confidence": "High", "reviewed": true, "note": ""}, {"id": "S04", "request": "R02", "date": "2026-11-18", "provided_by": "Grace Neville", "provided": "Leavers list January to September", "missing": "", "completeness": "Complete", "msg": "M08", "quote": "leavers list for January to September attached", "confidence": "High", "reviewed": true, "note": ""}]};
+const STANDARDS = [{"key": "IIA-4.2", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 4.2 Due Professional Care", "relevance": "The reviewer checks every AI-extracted record before it is used.", "verify": false}, {"key": "IIA-4.3", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 4.3 Professional Skepticism", "relevance": "Partial or unusable submissions are questioned, not accepted as provided.", "verify": false}, {"key": "IIA-5.2", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 5.2 Protection of Information", "relevance": "Engagement correspondence is redacted before it is sent to an outside service.", "verify": false}, {"key": "IIA-6.2", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 6.2 Internal Audit Charter", "relevance": "The charter sets the function's access to records, personnel and property.", "verify": false}, {"key": "IIA-6.3", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 6.3 Board and Senior Management Support", "relevance": "Support from senior management and the board when access or scope is restricted.", "verify": false}, {"key": "IIA-10.3", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 10.3 Technological Resources", "relevance": "Use of an AI tool is a technological resource the function governs.", "verify": false}, {"key": "IIA-11.2", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 11.2 Effective Communication", "relevance": "Outstanding items are communicated with facts, dates and effects.", "verify": false}, {"key": "IIA-13.3", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 13.3 Engagement Objectives and Scope", "relevance": "Outstanding information may change the scope that can be covered.", "verify": false}, {"key": "IIA-14.1", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 14.1 Gathering Information for Analyses and Evaluation", "relevance": "Information needed for testing was late or incomplete.", "verify": false}, {"key": "IIA-14.5", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 14.5 Engagement Conclusions", "relevance": "Conclusions reflect any area that could not be tested.", "verify": false}, {"key": "IIA-15.1", "source": "IIA Global Internal Audit Standards (2024)", "ref": "Standard 15.1 Final Engagement Communication", "relevance": "The final communication states any scope limitation.", "verify": false}, {"key": "ITAF-EVID", "source": "ISACA ITAF", "ref": "Evidence standard (1205 in the 4th edition)", "relevance": "Evidence must be sufficient and appropriate to support conclusions.", "verify": true}, {"key": "ITAF-SCOPE", "source": "ISACA ITAF", "ref": "Engagement Planning standard (1203 in the 4th edition)", "relevance": "Scope changes during the engagement are documented and agreed.", "verify": true}, {"key": "ITAF-REPORT", "source": "ISACA ITAF", "ref": "Reporting standard (1401 in the 4th edition)", "relevance": "The report states any restriction on scope and its effect.", "verify": true}, {"key": "COBIT-MEA-ASSUR", "source": "ISACA COBIT", "ref": "Managed assurance objective (MEA04 in COBIT 2019)", "relevance": "Assurance work is planned, scoped and performed with the information it needs.", "verify": true}];
+const MODELS = [["claude-sonnet-5-5","Claude Sonnet 5.5 (recommended)"],["claude-haiku-5-5","Claude Haiku 5.5 (lower cost)"]];
+const KINDS = ["Request","Follow-up","Response","Partial response","Deferral","Commitment","Other"];
+const STATUSES = ["Open","Partial","Received","Withdrawn"];
+const COMPLETE = ["Complete","Partial","Not usable"];
+const CONF = ["High","Medium","Low"];
+const DEFAULT_SETTINGS = {minor:3, significant:7, overdueHigh:14, followHigh:3, followMed:2, deferMed:2, partialMed:2, scopeCount:3, model:"claude-sonnet-5-5", partChars:60000, maxTokens:16000, showReal:true, splitNames:true};
+const STORE = DEMO ? "fieldtrace.demo.v1" : "fieldtrace.session.v1", KEYSTORE = "fieldtrace.key.v1";
+
+let S = blank();
+let apiKey = "";
+let tab = "start", logTab = "requests";
+let busy = false;
+
+function blank(){return {meta:{audit:"",area:"",period:"",objective:"",prepared_by:"",as_of:today(),model:"",redacted:true},
+  thread:"", sent:"", terms:"", map:{}, messages:[], requests:[], submissions:[], gapNotes:{}, stdConfirmed:{}, stdNotes:{},
+  settings:Object.assign({},DEFAULT_SETTINGS), memo:{scope:"",esc:""}, override:"", runLog:[]};}
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+function load(){try{const t=localStorage.getItem(STORE);if(t){const o=JSON.parse(t);S=Object.assign(blank(),o);S.settings=Object.assign({},DEFAULT_SETTINGS,o.settings||{});}}catch(e){}
+  try{const k=localStorage.getItem(KEYSTORE);if(k)apiKey=k;}catch(e){}}
+
+/* ---------- dates and rules ---------- */
+function dOnly(s){if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;return Date.UTC(+m[1],+m[2]-1,+m[3]);}
+function days(a,b){const x=dOnly(a),y=dOnly(b);if(x==null||y==null)return null;return Math.round((y-x)/86400000);}
+function overdueOf(r){
+  if(!r.due||r.status==="Withdrawn")return null;
+  const end=(r.status==="Received"&&r.received)?r.received:S.meta.as_of;
+  const d=days(r.due,end); if(d==null||d<1)return null;
+  const st=S.settings; const cls=d>=st.significant?"Significant":(d>=st.minor?"Minor":"Late");
+  return {days:d, cls, open:r.status!=="Received"};
+}
+function patternOf(r){
+  const st=S.settings, f=(r.follow_up_msgs||[]).length, df=(r.deferral_msgs||[]).length;
+  const p=S.submissions.filter(s=>s.request===r.id&&s.completeness!=="Complete").length;
+  const od=overdueOf(r); const odd=od?od.days:0;
+  let rating="Low", why=[];
+  if(f>=st.followHigh)why.push(f+" follow-ups"); if(odd>=st.overdueHigh)why.push(odd+" days overdue");
+  if(why.length)rating="High"; else {
+    if(f>=st.followMed)why.push(f+" follow-ups"); if(df>=st.deferMed)why.push(df+" deferrals"); if(p>=st.partialMed)why.push(p+" partial submissions");
+    if(why.length)rating="Medium";
+  }
+  return {follow:f, defer:df, partial:p, odd, rating, why:why.join(", ")||"Below thresholds"};
+}
+function gaps(){return S.requests.filter(r=>r.status==="Open"||r.status==="Partial").map(r=>{
+  const miss=S.submissions.filter(s=>s.request===r.id&&s.missing).map(s=>s.missing);
+  return {r, missing: miss.length?miss.join("; "):r.item, od:overdueOf(r)};});}
+function flags(){
+  const st=S.settings;
+  const sig=S.requests.filter(r=>{const o=overdueOf(r);return o&&o.open&&o.cls==="Significant";});
+  const high=S.requests.filter(r=>patternOf(r).rating==="High");
+  return {scope:sig.length>=st.scopeCount, sig, esc:high.length>0, high};
+}
+function stdRefs(){
+  const f=flags(), out=[], add=(key,reason)=>{const s=STANDARDS.find(x=>x.key===key);if(s&&!out.find(o=>o.key===key))out.push(Object.assign({reason},s));};
+  const anyOver=S.requests.some(r=>overdueOf(r)), anyPartial=S.submissions.some(s=>s.completeness!=="Complete");
+  ["IIA-4.2","IIA-5.2","IIA-10.3"].forEach(k=>add(k,"Applies to every use of the tool"));
+  if(anyOver||anyPartial)add("IIA-14.1","Overdue or partial information: "+S.requests.filter(r=>overdueOf(r)).map(r=>r.id).join(", "));
+  if(anyPartial){add("IIA-4.3","Partial or unusable submissions: "+S.submissions.filter(s=>s.completeness!=="Complete").map(s=>s.id).join(", "));add("ITAF-EVID","Partial or unusable submissions");}
+  if(f.scope){const ids=f.sig.map(r=>r.id).join(", ");["IIA-13.3","IIA-6.3","IIA-6.2","IIA-14.5","IIA-15.1","ITAF-SCOPE","ITAF-REPORT","COBIT-MEA-ASSUR"].forEach(k=>add(k,"Scope limitation flag: "+ids));}
+  if(f.esc){const ids=f.high.map(r=>r.id).join(", ");["IIA-6.3","IIA-11.2"].forEach(k=>add(k,"Escalation flag: "+ids));}
+  return out;
+}
+
+/* ---------- redaction ---------- */
+function suggestNames(text){
+  const names=new Set();
+  text.split(/\r?\n/).forEach(l=>{const m=l.match(/^\s*(from|to|cc|bcc)\s*:\s*(.*)$/i);if(!m)return;
+    m[2].split(/[;,](?![^<]*>)/).forEach(p=>{const n=p.replace(/<[^>]*>/g,"").replace(/["']/g,"").trim();if(n&&!/@/.test(n)&&n.length>2)names.add(n);});});
+  return [...names];
+}
+function buildRedaction(text, termsText){
+  const map={}, rev={}; let n={PERSON:0,ENTITY:0,EMAIL:0,PHONE:0,URL:0};
+  const ph=(type,val)=>{const k=type+":"+val.toLowerCase();if(rev[k])return rev[k];n[type]++;const p=type+"-"+String(n[type]).padStart(2,"0");rev[k]=p;map[p]=val;return p;};
+  let t=text;
+  t=t.replace(/[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}/g,m=>ph("EMAIL",m));
+  t=t.replace(/\bhttps?:\/\/[^\s<>"]+|\bwww\.[^\s<>"]+/gi,m=>ph("URL",m));
+  t=t.replace(/(?<![\w-])(?:\+?\d[\d ()\-]{7,}\d)(?![\w-])/g,m=>{const digits=m.replace(/\D/g,"");return (digits.length>=8&&!/^\d{4}-\d{2}-\d{2}/.test(m))?ph("PHONE",m):m;});
+  const terms=[];
+  termsText.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).forEach(line=>{
+    let type="PERSON", v=line; const m=line.match(/^(org|entity|system|place)\s*:\s*(.+)$/i); if(m){type="ENTITY";v=m[2].trim();}
+    const p=ph(type,v); terms.push([v,p]);
+    if(type==="PERSON"&&S.settings.splitNames&&/\s/.test(v)) v.split(/\s+/).filter(x=>x.length>=3).forEach(part=>terms.push([part,p]));
+  });
+  terms.sort((a,b)=>b[0].length-a[0].length);
+  terms.forEach(([v,p])=>{const re=new RegExp("(?<![\\p{L}\\p{N}])"+v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![\\p{L}\\p{N}])","giu");t=t.replace(re,p);});
+  return {text:t,map};
+}
+function real(s){if(s==null)return "";s=String(s);if(!S.settings.showReal||!S.meta.redacted)return s;return s.replace(/\b(PERSON|ENTITY|EMAIL|PHONE|URL)-\d{2,}\b/g,m=>S.map[m]||m);}
+function norm(s){return String(s||"").toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,"-").replace(/\s+/g," ").trim();}
+function quoteFound(q){if(!q)return null;const base=S.sent||S.thread;if(!base)return null;return norm(base).includes(norm(q));}
+
+/* ---------- AI ---------- */
+const SYSTEM = `You extract facts from an audit fieldwork email thread into structured records for an internal auditor.
+Rules:
+- Record only what the thread states. Do not infer, guess or add anything.
+- Use ISO dates (YYYY-MM-DD, or YYYY-MM-DDTHH:MM for message times). If a year is missing, use the year of nearby messages. If a date cannot be determined, leave it empty.
+- A relative due date ("by Friday") is converted to the calendar date it refers to, from the message date.
+- The due date of a request is the first due date the auditor set for it. A later reminder that sets a new date does not change it; record that later date as the commitment of that message only if the auditee agreed it.
+- Every record must carry a short verbatim quote (under 25 words) copied exactly from the thread text, character for character.
+- Placeholders such as PERSON-01 or ENTITY-02 are names. Keep them exactly as written.
+- Describe actions and documents only. Never describe tone, attitude, intent or character of any person.
+- A request is a distinct item of information or evidence asked for. Split numbered lists into separate requests. A later message asking for a new item creates a new request.
+- A follow-up is a later message that chases an existing request. A deferral is a message that moves the delivery to a later date. List their message ids on the request.
+- A submission is a message that provides information against a request. Record what was provided and what is still missing.
+- Request status: Received when everything asked for has been provided, Partial when some was provided, Open when nothing was provided, Withdrawn when the auditor dropped it.
+- Confidence: High when the thread states it plainly, Medium when it needs reading across messages, Low when it is unclear.`;
+function outSchema(){
+  const str={type:"string"}, arr={type:"array",items:{type:"string"}};
+  const obj=(props)=>({type:"object",additionalProperties:false,required:Object.keys(props),properties:props});
+  return obj({
+    messages:{type:"array",items:obj({id:str,date:str,from:str,to:str,subject:str,kind:{type:"string",enum:KINDS},summary:str,quote:str,commitment:str,commitment_date:str})},
+    requests:{type:"array",items:obj({id:str,item:str,requested_by:str,requested_from:str,first_asked:str,first_msg:str,due:str,status:{type:"string",enum:STATUSES},received:str,follow_up_msgs:arr,deferral_msgs:arr,quote:str,confidence:{type:"string",enum:CONF}})},
+    submissions:{type:"array",items:obj({id:str,request:str,date:str,provided_by:str,provided:str,missing:str,completeness:{type:"string",enum:COMPLETE},msg:str,quote:str,confidence:{type:"string",enum:CONF}})}});
+}
+function splitParts(text,max){
+  const blocks=text.split(/\n(?=\s*(?:-{2,}\s*Original Message\s*-{2,}|From:\s))/i); const parts=[]; let cur="";
+  blocks.forEach(b=>{if(cur&&(cur.length+b.length)>max){parts.push(cur);cur="";} if(b.length>max){for(let i=0;i<b.length;i+=max)parts.push(b.slice(i,i+max));} else cur+=(cur?"\n":"")+b;});
+  if(cur)parts.push(cur); return parts;
+}
+class StepError extends Error{constructor(step,msg,fix){super(msg);this.step=step;this.fix=fix;}}
+async function callClaude(userText){
+  if(DEMO)throw new StepError("Demo","The demo runs on sample data only and cannot call Claude.","Get Fieldtrace Pro to extract logs from your own threads with your own API key.");
+  let res;
+  try{
+    res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"x-api-key":apiKey,"anthropic-version":"2023-06-01","content-type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:S.settings.model,max_tokens:+S.settings.maxTokens||16000,system:SYSTEM,output_config:{format:{type:"json_schema",schema:outSchema()}},messages:[{role:"user",content:userText}]})});
+  }catch(e){throw new StepError("Connect","Could not reach api.anthropic.com.","Check the internet connection. A company network may block the API; ask IT or use the Claude skill path instead.");}
+  let body=null; const raw=await res.text(); try{body=JSON.parse(raw);}catch(e){}
+  if(!res.ok){
+    const m=(body&&body.error&&body.error.message)||raw.slice(0,200);
+    if(res.status===401)throw new StepError("Authenticate","The API key was rejected: "+m,"Check the key in Setup. Keys start with sk-ant-.");
+    if(res.status===403)throw new StepError("Authorise","The key is not allowed to make this call: "+m,"Check the key's workspace permissions in the Anthropic Console.");
+    if(res.status===404)throw new StepError("Model","Model not found: "+S.settings.model,"Pick another model in Settings or type the current model id.");
+    if(res.status===413)throw new StepError("Send","The thread part is too large.","Lower 'Characters per part' in Settings.");
+    if(res.status===429)throw new StepError("Rate limit","The account hit a rate limit: "+m,"Wait a minute and run again, or lower 'Characters per part'.");
+    if(res.status===529||res.status>=500)throw new StepError("Service","The service is busy or unavailable: "+m,"Wait a few minutes and run again.");
+    throw new StepError("Request","The API returned an error ("+res.status+"): "+m,"Check Settings and try again.");
+  }
+  if(body.stop_reason==="max_tokens")throw new StepError("Read result","The answer was cut off before it finished.","Lower 'Characters per part' in Settings so each part is smaller, or raise 'Max output tokens'.");
+  if(body.stop_reason==="refusal")throw new StepError("Read result","The model declined this request.","Check the thread content, or try the other model.");
+  const txt=(body.content||[]).filter(c=>c.type==="text").map(c=>c.text).join("");
+  let data=null; try{data=JSON.parse(txt);}catch(e){}
+  if(!data||!Array.isArray(data.requests))throw new StepError("Read result","The answer did not contain the expected records.","Run again. If it repeats, try the other model.");
+  return {data, usage:body.usage||{}};
+}
+function fixIds(data, mOff, rKnown, sOff){
+  const mMap={}, rMap={};
+  (data.messages||[]).forEach((m,i)=>{const nid="M"+String(mOff+i+1).padStart(2,"0");mMap[m.id]=nid;m.id=nid;});
+  const mm=x=>mMap[x]||x;
+  let rNext=S.requests.length;
+  (data.requests||[]).forEach(r=>{
+    const ex=S.requests.find(o=>o.id===r.id&&rKnown.has(r.id)) || S.requests.find(o=>norm(o.item)===norm(r.item));
+    if(ex){rMap[r.id]=ex.id;}else{rNext++;rMap[r.id]="R"+String(rNext).padStart(2,"0");}
+  });
+  return {mm, rr:x=>rMap[x]||x};
+}
+function merge(data){
+  const mOff=S.messages.length, rKnown=new Set(S.requests.map(r=>r.id));
+  const {mm,rr}=fixIds(data,mOff,rKnown);
+  (data.messages||[]).forEach(m=>S.messages.push(Object.assign({to:"",subject:"",commitment:"",commitment_date:""},m)));
+  (data.requests||[]).forEach(r=>{
+    const id=rr(r.id); r.first_msg=mm(r.first_msg); r.follow_up_msgs=(r.follow_up_msgs||[]).map(mm); r.deferral_msgs=(r.deferral_msgs||[]).map(mm);
+    const ex=S.requests.find(o=>o.id===id);
+    if(ex){ex.follow_up_msgs=[...new Set([...(ex.follow_up_msgs||[]),...r.follow_up_msgs])];ex.deferral_msgs=[...new Set([...(ex.deferral_msgs||[]),...r.deferral_msgs])];
+      if(r.status)ex.status=r.status; if(r.received)ex.received=r.received; if(!ex.due&&r.due)ex.due=r.due;}
+    else S.requests.push(Object.assign({requested_by:"",requested_from:"",first_asked:"",due:"",received:"",note:"",reviewed:false,ai:true},r,{id}));
+  });
+  (data.submissions||[]).forEach(s=>{s.request=rr(s.request);s.msg=mm(s.msg);s.id="S"+String(S.submissions.length+1).padStart(2,"0");
+    S.submissions.push(Object.assign({date:"",provided_by:"",provided:"",missing:"",note:"",reviewed:false,ai:true},s));});
+}
+async function runExtraction(){
+  if(busy)return; const out=document.getElementById("runout");
+  if(!apiKey){out.innerHTML=`<div class="msg err"><b>Step: Setup.</b> No API key entered. Add your Anthropic API key in Setup.</div>`;return;}
+  if(!S.thread.trim()){out.innerHTML=`<div class="msg err"><b>Step: Thread.</b> Paste the email thread first.</div>`;return;}
+  if(S.messages.length&&!confirmArmed("rerun")){out.innerHTML=`<div class="msg warn">This replaces the current logs. Press Run again to confirm.</div>`;return;}
+  busy=true; render();
+  const o=document.getElementById("runout");
+  const red=S.meta.redacted?buildRedaction(S.thread,S.terms):{text:S.thread,map:{}};
+  S.sent=red.text; S.map=red.map; S.messages=[];S.requests=[];S.submissions=[];S.gapNotes={};S.stdConfirmed={};S.override="";
+  S.meta.model=S.settings.model; S.meta.run_date=new Date().toISOString().slice(0,16);
+  const parts=splitParts(red.text,+S.settings.partChars||60000); let tin=0,tout=0;
+  try{
+    for(let i=0;i<parts.length;i++){
+      o.innerHTML=`<div class="msg info">Step: Extract. Sending part ${i+1} of ${parts.length} to ${esc(S.settings.model)}...</div>`;
+      const ctx=S.requests.length?`\n\nRequests already found in earlier parts (reuse these ids when a message in this part relates to them):\n`+S.requests.map(r=>r.id+": "+r.item).join("\n"):"";
+      const head=`Audit: ${S.meta.audit}\nArea: ${S.meta.area}\nPeriod: ${S.meta.period}\nObjective: ${S.meta.objective}\nThis is part ${i+1} of ${parts.length} of the thread. Number messages from M${String(S.messages.length+1).padStart(2,"0")}.${ctx}\n\n<thread>\n${parts[i]}\n</thread>`;
+      const {data,usage}=await callClaude(head); tin+=usage.input_tokens||0; tout+=usage.output_tokens||0;
+      o.innerHTML=`<div class="msg info">Step: Merge. Adding part ${i+1} results...</div>`;
+      merge(data);
+    }
+    S.runLog.push({at:S.meta.run_date,model:S.settings.model,parts:parts.length,input_tokens:tin,output_tokens:tout});
+    save(); busy=false; tab="review"; render();
+    flash(`Extraction finished: ${S.messages.length} messages, ${S.requests.length} requests, ${S.submissions.length} submissions. Review every row before export.`,"ok");
+  }catch(e){
+    busy=false; if(S.requests.length)save(); render();
+    document.getElementById("runout").innerHTML=`<div class="msg err"><b>Step: ${esc(e.step||"Extract")}.</b> ${esc(e.message)}<br>${esc(e.fix||"")}${S.requests.length?"<br>Results from earlier parts were kept.":""}</div>`;
+  }
+}
+
+/* ---------- two-click confirm ---------- */
+const armed={};
+function confirmArmed(k){if(armed[k]&&Date.now()-armed[k]<5000){delete armed[k];return true;}armed[k]=Date.now();setTimeout(()=>{if(armed[k]){delete armed[k];render();}},5000);return false;}
+
+/* ---------- UI ---------- */
+const TABS=[["start","1. Setup"],["thread","2. Thread"],["review","3. Review"],["summary","4. Summary and flags"],["memos","5. Memos"],["export","6. Export"],["settings","Settings"],["help","Help"]];
+function flash(t,cls){const d=document.createElement("div");d.className="msg "+(cls||"info");d.textContent=t;const m=document.getElementById("main");m.insertBefore(d,m.firstChild);setTimeout(()=>d.remove(),8000);}
+function render(){
+  document.getElementById("nav").innerHTML=TABS.map(([k,l])=>`<button class="${tab===k?"on":""}" data-tab="${k}">${l}</button>`).join("");
+  const m=document.getElementById("main");
+  m.innerHTML=({start:vStart,thread:vThread,review:vReview,summary:vSummary,memos:vMemos,export:vExport,settings:vSettings,help:vHelp}[tab])();
+}
+function field(path,lab,type,extra){const v=get(path);return `<div><label>${lab}</label><input type="${type||"text"}" data-bind="${path}" value="${esc(v)}" ${extra||""}></div>`;}
+function get(path){return path.split(".").reduce((o,k)=>o==null?o:o[k],S);}
+function set(path,val){const ks=path.split(".");let o=S;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val;}
+
+function vStart(){return `
+<div class="card"><h2>Audit details</h2>
+<div class="grid3">${field("meta.audit","Audit name")}${field("meta.area","Area or process")}${field("meta.period","Period under audit")}</div>
+<div class="grid3" style="margin-top:10px">${field("meta.objective","Objective")}${field("meta.prepared_by","Prepared by (reviewer)")}${field("meta.as_of","Status as of","date")}</div>
+<p class="note">"Status as of" is the date used to count days overdue for items not yet received.</p></div>
+${DEMO?`<div class="card"><h2>Demo mode</h2><p class="note">This demo shows the finished logs for a fictional sample thread. It makes no network calls and stores nothing outside this browser. To run Fieldtrace on your own email threads with your own Anthropic API key, <a href="${BUY}" target="_blank" rel="noopener">get Fieldtrace Pro</a>.</p></div>`:`<div class="card"><h2>Anthropic API key</h2>
+<div class="grid2"><div><label>API key (starts with sk-ant-)</label><input type="password" id="key" value="${esc(apiKey)}" autocomplete="off"></div>
+<div><label>Keep the key on this computer</label><select id="keysave"><option value="0">No, forget it when this page closes (recommended)</option><option value="1" ${localStorage.getItem(KEYSTORE)?"selected":""}>Yes, save it in this browser</option></select></div></div>
+<p class="note">The key is sent only to api.anthropic.com. Fieldtrace has no server and Workpaper Lab never receives your key, thread or results. Create a key at console.anthropic.com. Follow your organisation's policy on AI tools before using live engagement material.</p></div>`}
+<div class="card"><h2>Try it first</h2><p class="note">Load the fictional sample thread, or load its finished logs to explore every screen without an API key.</p>
+<button class="btn sec" data-act="sampleThread">Load sample thread</button><button class="btn sec" data-act="sampleResults">Load sample results (no key needed)</button></div>`;}
+
+function vThread(){
+  const sug=suggestNames(S.thread).filter(n=>!S.terms.split(/\r?\n/).map(x=>x.trim().toLowerCase()).includes(n.toLowerCase()));
+  const red=S.meta.redacted?buildRedaction(S.thread,S.terms):null;
+  return `
+<div class="card"><h2>Paste the email thread</h2>
+<p class="note">Paste the whole thread, oldest or newest first. Keep the From, To, Date and Subject lines. Remove attachments' content you do not need.</p>
+<textarea id="thread" style="min-height:260px" placeholder="From: ...&#10;To: ...&#10;Date: ...&#10;Subject: ...">${esc(S.thread)}</textarea>
+<p class="note">${S.thread.length.toLocaleString()} characters, about ${splitParts(S.thread||" ",+S.settings.partChars).length} part(s).</p></div>
+<div class="card"><h2>Redact before sending</h2>
+<label><input type="checkbox" id="redon" ${S.meta.redacted?"checked":""}> Replace names, email addresses, phone numbers and links with placeholders before anything is sent (recommended)</label>
+<div class="grid2" style="margin-top:10px"><div><label>Names and terms to replace, one per line. Start a line with org: for an organisation, system or place.</label>
+<textarea id="terms" placeholder="Jane Smith&#10;org: Contoso Bank&#10;org: SAP PRD">${esc(S.terms)}</textarea>
+${sug.length?`<p class="note">Found in From, To and Cc lines:</p>${sug.map(n=>`<button class="btn sec" data-addterm="${esc(n)}">+ ${esc(n)}</button>`).join("")} <button class="btn sec" data-act="addAll">Add all</button>`:""}</div>
+<div><label>What will be sent</label><pre class="preview">${red?esc(red.text.slice(0,6000))+(red.text.length>6000?"\n...":""):esc(S.thread.slice(0,6000))}</pre>
+${red?`<p class="note">${Object.keys(red.map).length} placeholders. The key to the placeholders stays on this computer.</p>`:`<div class="msg warn">Redaction is off. The thread will be sent as pasted.</div>`}</div></div></div>
+<div class="card"><h2>Run</h2><p class="note">Model: ${esc(S.settings.model)}. Each run sends the text shown above to Anthropic with your key.</p>
+<button class="btn" data-act="run" ${busy?"disabled":""}>${busy?"Working...":"Extract logs"}</button>
+<button class="btn sec" data-act="importOpen">Import results from the Claude skill (JSON)</button>
+<input type="file" id="importFile" accept=".json,application/json" class="hide">
+<div id="runout"></div></div>`;}
+
+const LOGS={
+ requests:{title:"Requests",rows:()=>S.requests,cols:[["id","ID",50,"ro"],["item","Item requested",260,"ta"],["requested_from","Requested from",120],["first_asked","First asked",110,"date"],["due","Due",110,"date"],["status","Status",100,STATUSES],["received","Received",110,"date"],["follow_up_msgs","Follow-ups",90,"list"],["deferral_msgs","Deferrals",80,"list"],["quote","Evidence",220,"quote","first_msg"],["confidence","Confidence",80,CONF],["note","Auditor note",160,"ta"]]},
+ messages:{title:"Correspondence",rows:()=>S.messages,cols:[["id","ID",50,"ro"],["date","Date",140],["from","From",120],["to","To",120],["kind","Type",120,KINDS],["summary","Summary",240,"ta"],["commitment","Commitment",140],["commitment_date","Commitment date",110,"date"],["quote","Evidence",220,"quote","id"]]},
+ submissions:{title:"Submissions",rows:()=>S.submissions,cols:[["id","ID",50,"ro"],["request","Request",70],["date","Date",110,"date"],["provided_by","Provided by",120],["provided","Provided",200,"ta"],["missing","Still missing",200,"ta"],["completeness","Completeness",100,COMPLETE],["quote","Evidence",220,"quote","msg"],["confidence","Confidence",80,CONF],["note","Auditor note",160,"ta"]]}
+};
+function vReview(){
+  const unrev=[...S.requests,...S.submissions].filter(r=>!r.reviewed).length;
+  const sub=`<div class="subnav">${[["requests","Requests ("+S.requests.length+")"],["messages","Correspondence ("+S.messages.length+")"],["submissions","Submissions ("+S.submissions.length+")"],["overdue","Overdue Items"],["patterns","Response Patterns"],["gaps","Open Gaps"]].map(([k,l])=>`<button class="${logTab===k?"on":""}" data-log="${k}">${l}</button>`).join("")}</div>`;
+  if(!S.requests.length&&!S.messages.length)return `<div class="card"><h2>Review</h2><p>No logs yet. Run an extraction in step 2 or load the sample results in step 1.</p></div>`;
+  let body="";
+  if(LOGS[logTab])body=editTable(logTab);
+  else if(logTab==="overdue")body=simpleTable(["Request","Item","Due","Received or as of","Days overdue","Class","Status"],S.requests.map(r=>[r,overdueOf(r)]).filter(x=>x[1]).sort((a,b)=>b[1].days-a[1].days).map(([r,o])=>[r.id,real(r.item),r.due,r.status==="Received"?r.received:S.meta.as_of+" (as of)",o.days,`<span class="pill ${o.cls}">${o.cls}</span>`,r.status]),"Computed from due dates and the Settings thresholds: Minor from "+S.settings.minor+" days, Significant from "+S.settings.significant+" days.");
+  else if(logTab==="patterns")body=simpleTable(["Request","Item","Requested from","Follow-ups","Deferrals","Partial submissions","Days overdue","Rating","Basis"],S.requests.map(r=>{const p=patternOf(r);return [r.id,real(r.item),real(r.requested_from),p.follow,p.defer,p.partial,p.odd||"",`<span class="pill ${p.rating}">${p.rating}</span>`,p.why];}),"Counted from the logs and rated by the Settings rules. Ratings describe how a request progressed, not the people involved.");
+  else if(logTab==="gaps")body=`<div class="wrap"><table class="log"><tr><th>Request</th><th>Item</th><th>Still missing</th><th>Days overdue</th><th>Effect on audit scope (auditor)</th></tr>${gaps().map(g=>`<tr><td>${g.r.id}</td><td>${esc(real(g.r.item))}</td><td>${esc(real(g.missing))}</td><td>${g.od?g.od.days:""}</td><td><textarea data-gap="${g.r.id}" placeholder="Which tests or conclusions cannot be completed without this item">${esc(S.gapNotes[g.r.id]||"")}</textarea></td></tr>`).join("")}</table></div><p class="note">Requests with status Open or Partial. Add the effect on scope for each one; it feeds the Scope Limitation Memo.</p>`;
+  return `<div class="card"><h2>Review the logs</h2>
+<p class="note">Yellow rows are not reviewed yet. Click any evidence quote to open the source message. A warning sign means the quote was not found in the thread and needs checking. ${unrev} row(s) to review.</p>${sub}${body}</div>`;
+}
+function simpleTable(h,rows,note){return `<div class="wrap"><table class="log"><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${typeof c==="string"&&c.startsWith("<span")?c:esc(c)}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="${h.length}">None</td></tr>`}</table></div><p class="note">${note}</p>`;}
+function editTable(k){
+  const L=LOGS[k], rows=L.rows(), hasRev=k!=="messages";
+  const head=`<tr>${hasRev?"<th>Reviewed</th>":""}${L.cols.map(c=>`<th style="min-width:${c[2]}px">${c[1]}</th>`).join("")}<th></th></tr>`;
+  const body=rows.map((r,i)=>`<tr class="${hasRev&&!r.reviewed?"unrev":""}">${hasRev?`<td><input type="checkbox" data-rev="${k}:${i}" ${r.reviewed?"checked":""}></td>`:""}${L.cols.map(c=>cell(k,i,r,c)).join("")}<td><button class="btn ${armed["del"+k+i]?"armed":"warn"}" style="padding:2px 8px" data-del="${k}:${i}">${armed["del"+k+i]?"Confirm":"Delete"}</button></td></tr>`).join("");
+  return `<div class="wrap"><table class="log">${head}${body}</table></div><button class="btn sec" data-add="${k}">Add row</button>`;
+}
+function cell(k,i,r,c){
+  const [f,,w,t,msgField]=c, v=r[f], b=`data-cell="${k}:${i}:${f}"`;
+  if(t==="ro")return `<td><b>${esc(v)}</b></td>`;
+  if(Array.isArray(t))return `<td><select ${b}>${t.map(o=>`<option ${o===v?"selected":""}>${o}</option>`).join("")}</select></td>`;
+  if(t==="ta")return `<td><textarea ${b}>${esc(real(v))}</textarea></td>`;
+  if(t==="date")return `<td><input type="text" ${b} value="${esc(v||"")}" placeholder="YYYY-MM-DD"></td>`;
+  if(t==="list")return `<td><input type="text" ${b} value="${esc((v||[]).join(", "))}"></td>`;
+  if(t==="quote"){const fnd=quoteFound(v);const mid=r[msgField];return `<td>${fnd===false?`<span class="pill bad" title="Quote not found in the thread">check</span> `:""}<button class="qbtn" data-open="${esc(mid||"")}">${esc(real(v))||"(no quote)"}</button><div class="note">${esc(mid||"")}</div></td>`;}
+  return `<td><input type="text" ${b} value="${esc(real(v))}"></td>`;
+}
+function openDrawer(mid){
+  const m=S.messages.find(x=>x.id===mid); const d=document.getElementById("drawer");
+  const cites=[...S.requests.filter(r=>r.first_msg===mid||(r.follow_up_msgs||[]).includes(mid)||(r.deferral_msgs||[]).includes(mid)).map(r=>r.id+" "+real(r.item)),...S.submissions.filter(s=>s.msg===mid).map(s=>s.id+" "+real(s.provided))];
+  let src=""; const base=S.sent||S.thread;
+  if(m&&m.quote&&base){const n=base.toLowerCase().indexOf(String(m.quote).toLowerCase().slice(0,40));if(n>=0){const a=Math.max(0,base.lastIndexOf("\n",Math.max(0,n-400))),z=Math.min(base.length,n+600);src=esc(real(base.slice(a,n)))+"<mark>"+esc(real(base.slice(n,n+String(m.quote).length)))+"</mark>"+esc(real(base.slice(n+String(m.quote).length,z)));}}
+  d.innerHTML=`<button class="btn sec" data-act="closeDrawer">Close</button><h2 style="color:var(--navy)">${esc(mid)}</h2>${m?`<p><b>${esc(m.date)}</b> &middot; ${esc(real(m.from))} to ${esc(real(m.to))}<br><span class="pill grey">${esc(m.kind)}</span></p><p>${esc(real(m.summary))}</p>`:`<p class="note">Message not found in the Correspondence log.</p>`}
+  <h3>Source text</h3>${src?`<pre class="preview">${src}</pre>`:`<p class="note">The quote could not be located in the thread. Check the record against the original email.</p>`}
+  <h3>Rows that cite this message</h3>${cites.length?`<ul>${cites.map(c=>`<li>${esc(c)}</li>`).join("")}</ul>`:`<p class="note">None</p>`}`;
+  d.classList.add("open");
+}
+function vSummary(){
+  if(!S.requests.length)return `<div class="card"><h2>Summary</h2><p>No logs yet.</p></div>`;
+  const f=flags(), c=s=>S.requests.filter(r=>r.status===s).length, od=S.requests.filter(r=>overdueOf(r)), refs=stdRefs();
+  return `<div class="card"><h2>Position as of ${esc(S.meta.as_of)}</h2>
+<div class="stats"><div class="stat"><b>${S.requests.length}</b>Requests</div><div class="stat"><b>${c("Received")}</b>Received</div><div class="stat"><b>${c("Partial")}</b>Partial</div><div class="stat"><b>${c("Open")}</b>Open</div><div class="stat"><b>${od.length}</b>Overdue</div><div class="stat"><b>${S.messages.filter(m=>m.kind==="Follow-up").length}</b>Follow-ups sent</div></div>
+<h3>Flags</h3>
+<div class="flag ${f.scope?"on":"off"}"><b>Scope limitation flag: ${f.scope?"raised":"not raised"}.</b> ${f.sig.length} open or partial item(s) overdue by ${S.settings.significant} days or more (threshold ${S.settings.scopeCount}). ${f.sig.map(r=>r.id).join(", ")}</div>
+<div class="flag ${f.esc?"on":"off"}"><b>Escalation flag: ${f.esc?"raised":"not raised"}.</b> ${f.high.length} request(s) rated High in Response Patterns. ${f.high.map(r=>r.id).join(", ")}</div>
+<h3>Narrative</h3><p>${esc(narrative())}</p></div>
+<div class="card"><h2>Standards references</h2><p class="note">Proposed by rule from the flags and logs, never by the AI. Confirm each one against the standard text before you cite it. ISACA references marked Verify need checking against the current edition.</p>
+<div class="wrap"><table class="log"><tr><th>Confirmed</th><th>Source</th><th>Reference</th><th>Why proposed</th><th>Relevance</th><th>Auditor note</th></tr>${refs.map(r=>`<tr><td><input type="checkbox" data-std="${r.key}" ${S.stdConfirmed[r.key]?"checked":""}></td><td>${esc(r.source)}</td><td><b>${esc(r.ref)}</b>${r.verify?` <span class="pill warn">Verify</span>`:""}</td><td>${esc(r.reason)}</td><td>${esc(r.relevance)}</td><td><input type="text" data-stdnote="${r.key}" value="${esc(S.stdNotes[r.key]||"")}"></td></tr>`).join("")}</table></div></div>`;
+}
+function narrative(){
+  const c=s=>S.requests.filter(r=>r.status===s).length, od=S.requests.filter(r=>overdueOf(r)), f=flags();
+  let t=`As of ${S.meta.as_of}, ${S.requests.length} information request(s) were tracked for ${S.meta.audit||"the audit"}: ${c("Received")} received, ${c("Partial")} partly received and ${c("Open")} open. `;
+  t+=od.length?`${od.length} request(s) passed their due date, the longest by ${Math.max(...od.map(r=>overdueOf(r).days))} days. `:"No request passed its due date. ";
+  t+=`${S.messages.filter(m=>m.kind==="Follow-up").length} follow-up message(s) and ${S.messages.filter(m=>m.kind==="Deferral").length} deferral(s) were recorded. `;
+  if(f.scope)t+=`Items still outstanding may limit the scope of testing. `;
+  if(f.escalate||f.esc)t+=`The number of follow-ups or days overdue on ${f.high.map(r=>r.id).join(", ")} meets the escalation threshold.`;
+  return real(t.trim());
+}
+function memoScope(){
+  const g=gaps(), f=flags();
+  const L=[`SCOPE LIMITATION MEMO`,``,`Audit: ${S.meta.audit}`,`Area: ${S.meta.area}`,`Period: ${S.meta.period}`,`Prepared by: ${S.meta.prepared_by}`,`Status as of: ${S.meta.as_of}`,``,
+  `1. Purpose`,`To record information requested for this audit that has not been provided in full, its effect on the audit scope, and the proposed next step.`,``,
+  `2. Information requested`];
+  S.requests.forEach(r=>L.push(`- ${r.id} ${real(r.item)}. Requested from ${real(r.requested_from)||"[owner]"} on ${r.first_asked||"[date]"}, due ${r.due||"[date]"}. Status: ${r.status}${r.received?", received "+r.received:""}.`));
+  L.push(``,`3. Timeline of requests and follow-ups`);
+  S.messages.filter(m=>["Request","Follow-up","Deferral","Partial response","Response"].includes(m.kind)).forEach(m=>L.push(`- ${m.date.slice(0,10)} ${m.kind}: ${real(m.summary)} (${m.id})`));
+  L.push(``,`4. Items still outstanding`);
+  g.forEach(x=>L.push(`- ${x.r.id} ${real(x.missing)}. ${x.od?x.od.days+" days past the due date.":""}`));
+  if(!g.length)L.push(`- None.`);
+  L.push(``,`5. Effect on audit scope and assurance`);
+  g.forEach(x=>L.push(`- ${x.r.id}: ${real(S.gapNotes[x.r.id])||"[Describe which tests or conclusions cannot be completed]"}`));
+  L.push(``,`6. Options considered`,`- Extend fieldwork to [date] to receive the items.`,`- Use alternative procedures: [describe].`,`- Report the affected areas as a scope limitation in the final report.`,``,
+  `7. Proposed next step`,`[State the option proposed and who needs to agree it.]`,``,`8. Basis`, ...stdRefs().filter(r=>S.stdConfirmed[r.key]).map(r=>`- ${r.source}, ${r.ref}`), ...(Object.values(S.stdConfirmed).some(Boolean)?[]:[`- [Confirm references in the Summary tab]`]),``,
+  `Prepared with AI assistance (Fieldtrace ${VERSION}, ${S.meta.model||"manual"}). All records reviewed by the preparer.`,``,`Prepared by: ____________  Date: ________`,`Reviewed by: ____________  Date: ________`);
+  return L.join("\n");
+}
+function memoEsc(){
+  const f=flags(), hi=S.requests.filter(r=>patternOf(r).rating!=="Low"&&r.status!=="Received");
+  const L=[`INFORMATION REQUEST ESCALATION MEMO`,``,`Audit: ${S.meta.audit}`,`Prepared by: ${S.meta.prepared_by}`,`Status as of: ${S.meta.as_of}`,``,
+  `1. Reason for escalation`,`The items below remain outstanding after the follow-ups recorded. Support is requested so that the audit can be completed on time.`,``,`2. Items and owners`];
+  (hi.length?hi:S.requests.filter(r=>r.status!=="Received")).forEach(r=>{const p=patternOf(r);L.push(`- ${r.id} ${real(r.item)}. Owner: ${real(r.requested_from)||"[owner]"}. Due ${r.due||"[date]"}, ${p.odd?p.odd+" days overdue, ":""}${p.follow} follow-up(s), ${p.defer} deferral(s).`);});
+  L.push(``,`3. Chronology`);
+  S.messages.forEach(m=>L.push(`- ${m.date.slice(0,10)} ${real(m.from)}: ${m.kind}. ${real(m.summary)}${m.commitment?" Commitment: "+real(m.commitment)+(m.commitment_date?" by "+m.commitment_date:"")+".":""} (${m.id})`));
+  L.push(``,`4. Effect on the audit timetable`,`[State the fieldwork and reporting dates affected.]`,``,`5. Support requested`,`- Confirm a date for each outstanding item.`,`- [Other support needed]`,``,
+  `Prepared with AI assistance (Fieldtrace ${VERSION}, ${S.meta.model||"manual"}). All records reviewed by the preparer.`,``,`Prepared by: ____________  Date: ________`,`Approved by: ____________  Date: ________`);
+  return L.join("\n");
+}
+function vMemos(){
+  if(!S.requests.length)return `<div class="card"><h2>Memos</h2><p>No logs yet.</p></div>`;
+  if(!S.memo.scope)S.memo.scope=memoScope(); if(!S.memo.esc)S.memo.esc=memoEsc();
+  return `<div class="card"><h2>Scope Limitation Memo</h2><p class="note">Built from the reviewed logs in this browser. Edit freely. Rebuild replaces your edits.</p>
+<textarea id="memoScope" style="min-height:360px;font-family:Calibri,Arial,sans-serif;font-size:13px">${esc(S.memo.scope)}</textarea>
+<button class="btn sec" data-act="rebuildScope">Rebuild from logs</button><button class="btn" data-act="dlScope">Download for Word</button><button class="btn sec" data-act="copyScope">Copy</button></div>
+<div class="card"><h2>Information Request Escalation Memo</h2>
+<textarea id="memoEsc" style="min-height:360px;font-family:Calibri,Arial,sans-serif;font-size:13px">${esc(S.memo.esc)}</textarea>
+<button class="btn sec" data-act="rebuildEsc">Rebuild from logs</button><button class="btn" data-act="dlEsc">Download for Word</button><button class="btn sec" data-act="copyEsc">Copy</button></div>`;
+}
+function vExport(){
+  const unrev=[...S.requests,...S.submissions].filter(r=>!r.reviewed).length;
+  const unq=[...S.requests,...S.submissions,...S.messages].filter(r=>quoteFound(r.quote)===false).length;
+  return `<div class="card"><h2>Export</h2>
+${unrev?`<div class="msg warn">${unrev} row(s) are not marked as reviewed. Review them, or record why you are exporting anyway:</div><input type="text" id="override" placeholder="Reason, for example: draft for team discussion only" value="${esc(S.override)}">`:`<div class="msg ok">All requests and submissions are marked as reviewed.</div>`}
+${unq?`<div class="msg warn">${unq} quote(s) were not found in the thread. Check them in Review.</div>`:""}
+<p><button class="btn" data-act="xlsx">Download Excel workbook</button><button class="btn sec" data-act="json">Download JSON backup</button>
+<button class="btn sec" data-act="importOpen">Restore from JSON</button><input type="file" id="importFile" accept=".json,application/json" class="hide"></p>
+<p class="note">The workbook holds Summary, Requests, Correspondence, Submissions, Overdue Items, Response Patterns, Open Gaps and Standards References, with an AI assistance statement on the Summary sheet. The JSON backup holds the session and the placeholder key, so store it as you would the working papers.</p></div>`;
+}
+function vSettings(){const st=S.settings;const n=(k,l)=>`<div><label>${l}</label><input type="number" data-set="${k}" value="${esc(st[k])}"></div>`;
+  return `<div class="card"><h2>Rules</h2><div class="grid3">${n("minor","Minor overdue from (days)")}${n("significant","Significant overdue from (days)")}${n("scopeCount","Scope limitation flag: number of significant open items")}
+${n("followHigh","High rating: follow-ups from")}${n("overdueHigh","High rating: days overdue from")}${n("followMed","Medium rating: follow-ups from")}${n("deferMed","Medium rating: deferrals from")}${n("partialMed","Medium rating: partial submissions from")}</div>
+<p class="note">Escalation flag is raised when any request is rated High.</p></div>
+<div class="card"><h2>Model and limits</h2><div class="grid3"><div><label>Model</label><select data-set="model">${MODELS.map(([v,l])=>`<option value="${v}" ${st.model===v?"selected":""}>${l}</option>`).join("")}${MODELS.find(m=>m[0]===st.model)?"":`<option selected>${esc(st.model)}</option>`}</select></div>
+<div><label>Or type a model id</label><input type="text" id="modelId" value="${esc(st.model)}"></div>${n("partChars","Characters per part")}${n("maxTokens","Max output tokens")}</div>
+<p class="note">Anthropic does not retain API prompts and outputs for these models by default. Check Anthropic's current data retention page and your organisation's policy.</p></div>
+<div class="card"><h2>Display and privacy</h2>
+<label><input type="checkbox" data-setb="showReal" ${st.showReal?"checked":""}> Show real names on screen and in exports (placeholders are still what was sent)</label>
+<label><input type="checkbox" data-setb="splitNames" ${st.splitNames?"checked":""}> Also replace first names and surnames on their own</label>
+<p><button class="btn ${armed.clear?"armed":"warn"}" data-act="clear">${armed.clear?"Press again to clear":"Clear session and saved key"}</button></p>
+<p class="note">The session is stored in this browser only. Clearing removes the thread, logs, placeholder key and any saved API key.</p></div>`;}
+function vHelp(){return `<div class="card"><h2>How to use Fieldtrace</h2><ol>
+<li>Setup: enter the audit details and your Anthropic API key.</li><li>Thread: paste the email thread. Check the redaction list and the preview of what will be sent.</li>
+<li>Extract. The AI records messages, requests and submissions with a quote for each.</li><li>Review: check every row against its quote, correct it, and tick Reviewed. Add rows the AI missed.</li>
+<li>Summary: read the flags and confirm the proposed standards references.</li><li>Memos: build, edit and download the two memos.</li><li>Export: download the Excel workbook for the working papers, and a JSON backup.</li></ol></div>
+<div class="card"><h2>Troubleshooting</h2><table class="log"><tr><th>Message</th><th>What to do</th></tr>
+<tr><td>Key rejected</td><td>Copy the key again from console.anthropic.com. It starts with sk-ant-.</td></tr>
+<tr><td>Could not reach api.anthropic.com</td><td>Your network may block the API. Use the Claude skill path and import the JSON instead.</td></tr>
+<tr><td>Rate limit or service busy</td><td>Wait a minute and run again. Lower Characters per part for very long threads.</td></tr>
+<tr><td>Answer cut off</td><td>Lower Characters per part, or raise Max output tokens.</td></tr>
+<tr><td>Model not found</td><td>Type the current model id in Settings. See Anthropic's models overview page.</td></tr>
+<tr><td>Quote marked check</td><td>The quote was not found word for word in the thread. Open the source and correct the row.</td></tr></table></div>`;}
+
+/* ---------- xlsx writer (no external libraries) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){
+  const enc=new TextEncoder(), chunks=[], cent=[]; let off=0;
+  const u16=n=>[n&255,(n>>>8)&255], u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+  files.forEach(([name,str])=>{const nb=enc.encode(name), db=enc.encode(str), c=crc32(db);
+    const h=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0)]);
+    chunks.push(h,nb,db);
+    cent.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(db.length),...u32(db.length),...u16(nb.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
+    off+=h.length+nb.length+db.length;});
+  const cs=cent.reduce((a,b)=>a+b.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cs),...u32(off),...u16(0)]);
+  return new Blob([...chunks,...cent,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xesc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,"");}
+function colName(i){let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;}
+function sheetXml(rows,widths){
+  const cols=widths?`<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`:"";
+  const data=rows.map((r,ri)=>`<row r="${ri+1}">${r.map((v,ci)=>{const ref=colName(ci)+(ri+1);const st=ri===0?' s="1"':' s="2"';
+    if(typeof v==="number"&&isFinite(v))return `<c r="${ref}"${st}><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${xesc(v)}</t></is></c>`;}).join("")}</row>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${data}</sheetData></worksheet>`;
+}
+function buildXlsx(sheets){
+  const files=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+  ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+  ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+  ["xl/styles.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A5F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`]];
+  sheets.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,sheetXml(s.rows,s.widths)]));
+  return zip(files);
+}
+function exportSheets(){
+  const yn=b=>b?"Yes":"No", R=real;
+  const f=flags(), unrev=[...S.requests,...S.submissions].filter(r=>!r.reviewed).length;
+  const summary=[["Item","Value"],["Audit",S.meta.audit],["Area",S.meta.area],["Period",S.meta.period],["Objective",S.meta.objective],["Prepared by",S.meta.prepared_by],["Status as of",S.meta.as_of],
+    ["Requests",S.requests.length],["Received",S.requests.filter(r=>r.status==="Received").length],["Partial",S.requests.filter(r=>r.status==="Partial").length],["Open",S.requests.filter(r=>r.status==="Open").length],
+    ["Scope limitation flag",f.scope?"Raised":"Not raised"],["Escalation flag",f.esc?"Raised":"Not raised"],["Narrative",narrative()],
+    ["AI assistance",`Prepared with AI assistance: Fieldtrace ${VERSION} by Workpaper Lab, model ${S.meta.model||"none (manual or imported)"}, extracted ${S.meta.run_date||"n/a"}. Rows were reviewed by ${S.meta.prepared_by||"[preparer]"} before use.`],
+    ["Redaction",S.meta.redacted?"Names, email addresses, phone numbers and links were replaced with placeholders before sending to the AI service.":"Thread sent without redaction."],
+    ["Rows not reviewed at export",unrev],["Reason for export with unreviewed rows",unrev?S.override:""],
+    ["Rules",`Minor ${S.settings.minor}d, Significant ${S.settings.significant}d, High: follow-ups ${S.settings.followHigh}+ or ${S.settings.overdueHigh}d overdue; Medium: follow-ups ${S.settings.followMed}+, deferrals ${S.settings.deferMed}+, partial ${S.settings.partialMed}+; scope flag ${S.settings.scopeCount}+ significant open items`]];
+  return [
+    {name:"Summary",rows:summary,widths:[30,110]},
+    {name:"Requests",widths:[7,45,20,20,12,12,11,12,14,14,40,8,11,11,30],rows:[["ID","Item requested","Requested by","Requested from","First asked","Due","Status","Received","Follow-up msgs","Deferral msgs","Evidence quote","Evidence msg","Confidence","Reviewed","Auditor note"],...S.requests.map(r=>[r.id,R(r.item),R(r.requested_by),R(r.requested_from),r.first_asked,r.due,r.status,r.received,(r.follow_up_msgs||[]).join(", "),(r.deferral_msgs||[]).join(", "),R(r.quote),r.first_msg,r.confidence,yn(r.reviewed),R(r.note)])]},
+    {name:"Correspondence",widths:[7,17,20,24,40,16,45,25,13,40,10],rows:[["ID","Date","From","To","Subject","Type","Summary","Commitment","Commitment date","Evidence quote","Quote found"],...S.messages.map(m=>[m.id,m.date,R(m.from),R(m.to),R(m.subject),m.kind,R(m.summary),R(m.commitment),m.commitment_date,R(m.quote),quoteFound(m.quote)===false?"Check":"Yes"])]},
+    {name:"Submissions",widths:[7,9,12,20,35,35,13,40,9,11,11,30],rows:[["ID","Request","Date","Provided by","Provided","Still missing","Completeness","Evidence quote","Evidence msg","Confidence","Reviewed","Auditor note"],...S.submissions.map(s=>[s.id,s.request,s.date,R(s.provided_by),R(s.provided),R(s.missing),s.completeness,R(s.quote),s.msg,s.confidence,yn(s.reviewed),R(s.note)])]},
+    {name:"Overdue Items",widths:[9,45,12,18,12,12,11],rows:[["Request","Item","Due","Received or as of","Days overdue","Class","Status"],...S.requests.map(r=>[r,overdueOf(r)]).filter(x=>x[1]).map(([r,o])=>[r.id,R(r.item),r.due,r.status==="Received"?r.received:S.meta.as_of,o.days,o.cls,r.status])]},
+    {name:"Response Patterns",widths:[9,45,20,11,10,10,12,9,40],rows:[["Request","Item","Requested from","Follow-ups","Deferrals","Partial submissions","Days overdue","Rating","Basis"],...S.requests.map(r=>{const p=patternOf(r);return [r.id,R(r.item),R(r.requested_from),p.follow,p.defer,p.partial,p.odd,p.rating,p.why];})]},
+    {name:"Open Gaps",widths:[9,45,45,12,60],rows:[["Request","Item","Still missing","Days overdue","Effect on audit scope"],...gaps().map(g=>[g.r.id,R(g.r.item),R(g.missing),g.od?g.od.days:"",R(S.gapNotes[g.r.id]||"")])]},
+    {name:"Standards References",widths:[30,40,45,50,11,30],rows:[["Source","Reference","Why proposed","Relevance","Confirmed","Auditor note"],...stdRefs().map(r=>[r.source,r.ref+(r.verify?" (verify edition)":""),r.reason,r.relevance,yn(S.stdConfirmed[r.key]),S.stdNotes[r.key]||""])]}
+  ];
+}
+function download(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function fname(ext){return "Fieldtrace-"+((S.meta.audit||"audit").replace(/[^\w\-]+/g,"-").slice(0,40))+"-"+S.meta.as_of+"."+ext;}
+function memoDoc(title,text){const html=`<html><head><meta charset="utf-8"><title>${esc(title)}</title></head><body style="font-family:Calibri,Arial,sans-serif;font-size:11pt">${text.split("\n").map(l=>/^\d+\. /.test(l)||/MEMO$/.test(l)?`<p><b>${esc(l)}</b></p>`:`<p style="margin:0 0 4pt">${esc(l)||"&nbsp;"}</p>`).join("")}</body></html>`;return new Blob(["﻿"+html],{type:"application/msword"});}
+function importJson(o){
+  const d=o.fieldtrace&&o.requests?o:(o.data||o);
+  if(!d.requests||!d.messages)throw new Error("This file does not look like Fieldtrace results. It needs messages and requests.");
+  if(d.state){S=Object.assign(blank(),d.state);return;}
+  S.meta=Object.assign(S.meta,d.meta||{}); if(d.meta&&d.meta.redacted===undefined)S.meta.redacted=false;
+  if(!d.meta||!d.meta.as_of)S.meta.as_of=S.meta.as_of||today();
+  S.messages=d.messages.map(m=>Object.assign({to:"",subject:"",commitment:"",commitment_date:""},m));
+  S.requests=d.requests.map(r=>Object.assign({follow_up_msgs:[],deferral_msgs:[],note:"",reviewed:false,ai:true},r));
+  S.submissions=(d.submissions||[]).map(s=>Object.assign({note:"",reviewed:false,ai:true},s));
+  if(d.map)S.map=d.map; S.memo={scope:"",esc:""};
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab],[data-act],[data-log],[data-add],[data-del],[data-open],[data-addterm]"); if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();return;}
+  if(t.dataset.log){logTab=t.dataset.log;render();return;}
+  if(t.dataset.open!==undefined){openDrawer(t.dataset.open);return;}
+  if(t.dataset.addterm){S.terms=(S.terms.trim()?S.terms.trim()+"\n":"")+t.dataset.addterm;save();render();return;}
+  if(t.dataset.add){const k=t.dataset.add,L=LOGS[k],rows=L.rows();const pre={requests:"R",messages:"M",submissions:"S"}[k];const o={};L.cols.forEach(c=>o[c[0]]=c[3]==="list"?[]:(Array.isArray(c[3])?c[3][0]:""));o.id=pre+String(rows.length+1).padStart(2,"0");o.reviewed=false;o.manual=true;rows.push(o);save();render();return;}
+  if(t.dataset.del){const [k,i]=t.dataset.del.split(":");if(confirmArmed("del"+k+i)){LOGS[k].rows().splice(+i,1);save();}render();return;}
+  const a=t.dataset.act;
+  if(a==="run")runExtraction();
+  else if(a==="sampleThread"){S.thread=SAMPLE_THREAD;S.meta.audit=S.meta.audit||"User Access Management";S.meta.area=S.meta.area||"ERP and infrastructure";S.meta.period=S.meta.period||"1 Jan to 30 Sep 2026";S.meta.as_of="2026-11-30";S.meta.redacted=true;S.terms="";save();tab="thread";render();}
+  else if(a==="sampleResults"){S.thread=SAMPLE_THREAD;S.sent="";importJson(JSON.parse(JSON.stringify(SAMPLE_JSON)));S.requests.forEach(r=>r.reviewed=false);S.submissions.forEach(r=>r.reviewed=false);save();tab="review";render();flash("Sample results loaded. They are marked as not reviewed so you can try the review steps.","ok");}
+  else if(a==="addAll"){const cur=S.terms.split(/\r?\n/).map(x=>x.trim().toLowerCase());suggestNames(S.thread).forEach(n=>{if(!cur.includes(n.toLowerCase()))S.terms=(S.terms.trim()?S.terms.trim()+"\n":"")+n;});save();render();}
+  else if(a==="importOpen"){document.getElementById("importFile").click();}
+  else if(a==="closeDrawer"){document.getElementById("drawer").classList.remove("open");}
+  else if(a==="rebuildScope"){S.memo.scope=memoScope();save();render();}
+  else if(a==="rebuildEsc"){S.memo.esc=memoEsc();save();render();}
+  else if(a==="dlScope")download(fname("scope-limitation-memo.doc"),memoDoc("Scope Limitation Memo",S.memo.scope));
+  else if(a==="dlEsc")download(fname("escalation-memo.doc"),memoDoc("Information Request Escalation Memo",S.memo.esc));
+  else if(a==="copyScope")navigator.clipboard.writeText(S.memo.scope).then(()=>flash("Copied.","ok"));
+  else if(a==="copyEsc")navigator.clipboard.writeText(S.memo.esc).then(()=>flash("Copied.","ok"));
+  else if(a==="xlsx"){const unrev=[...S.requests,...S.submissions].filter(r=>!r.reviewed).length;if(unrev&&!S.override.trim()){flash("Mark all rows as reviewed, or enter a reason for exporting anyway.","err");return;}download(fname("xlsx"),buildXlsx(exportSheets()));}
+  else if(a==="json"){download(fname("json"),new Blob([JSON.stringify({fieldtrace:1,app:VERSION,state:S},null,1)],{type:"application/json"}));}
+  else if(a==="clear"){if(confirmArmed("clear")){S=blank();apiKey="";try{localStorage.removeItem(STORE);localStorage.removeItem(KEYSTORE);}catch(e){}flash("Session cleared.","ok");}render();}
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.bind){set(t.dataset.bind,t.value);save();return;}
+  if(t.id==="thread"){S.thread=t.value;save();return;}
+  if(t.id==="terms"){S.terms=t.value;save();return;}
+  if(t.id==="key"){apiKey=t.value.trim();if(localStorage.getItem(KEYSTORE))localStorage.setItem(KEYSTORE,apiKey);return;}
+  if(t.id==="override"){S.override=t.value;save();return;}
+  if(t.id==="memoScope"){S.memo.scope=t.value;save();return;}
+  if(t.id==="memoEsc"){S.memo.esc=t.value;save();return;}
+  if(t.id==="modelId"){S.settings.model=t.value.trim();save();return;}
+  if(t.dataset.gap){S.gapNotes[t.dataset.gap]=t.value;save();return;}
+  if(t.dataset.stdnote){S.stdNotes[t.dataset.stdnote]=t.value;save();return;}
+  if(t.dataset.set&&t.type==="number"){S.settings[t.dataset.set]=+t.value;save();return;}
+  if(t.dataset.cell&&t.tagName!=="SELECT"){const [k,i,f]=t.dataset.cell.split(":");const row=LOGS[k].rows()[+i];const col=LOGS[k].cols.find(c=>c[0]===f);
+    row[f]=col&&col[3]==="list"?t.value.split(/[,;\s]+/).filter(Boolean):unreal(t.value);save();return;}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="keysave"){try{if(t.value==="1")localStorage.setItem(KEYSTORE,apiKey);else localStorage.removeItem(KEYSTORE);}catch(x){}return;}
+  if(t.id==="redon"){S.meta.redacted=t.checked;save();render();return;}
+  if(t.id==="thread"||t.id==="terms"){render();return;}
+  if(t.dataset.rev){const [k,i]=t.dataset.rev.split(":");LOGS[k].rows()[+i].reviewed=t.checked;save();render();return;}
+  if(t.dataset.std){S.stdConfirmed[t.dataset.std]=t.checked;save();return;}
+  if(t.dataset.set&&t.tagName==="SELECT"){S.settings[t.dataset.set]=t.value;save();render();return;}
+  if(t.dataset.setb){S.settings[t.dataset.setb]=t.checked;save();render();return;}
+  if(t.dataset.cell&&t.tagName==="SELECT"){const [k,i,f]=t.dataset.cell.split(":");LOGS[k].rows()[+i][f]=t.value;save();render();return;}
+  if(t.id==="importFile"&&t.files[0]){const fr=new FileReader();fr.onload=()=>{try{importJson(JSON.parse(fr.result));save();tab="review";render();flash("Imported. Review every row before export.","ok");}catch(err){flash("Import failed: "+err.message,"err");}};fr.readAsText(t.files[0]);}
+});
+function unreal(v){if(!S.meta.redacted||!S.settings.showReal)return v;let out=v;Object.entries(S.map).sort((a,b)=>b[1].length-a[1].length).forEach(([p,r])=>{out=out.split(r).join(p);});return out;}
+load();
+if(DEMO){const b=document.getElementById("demobar");b.classList.remove("hide");b.innerHTML=`Demo with fictional sample data. Extraction is switched off. <a href="${BUY}" target="_blank" rel="noopener">Get Fieldtrace Pro</a> to run it on your own threads.`;
+  if(!S.requests.length){S.thread=SAMPLE_THREAD;S.sent="";importJson(JSON.parse(JSON.stringify(SAMPLE_JSON)));save();tab="review";}}
+render();
+</script>
+</body>
+</html>
